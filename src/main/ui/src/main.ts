@@ -15,9 +15,11 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { PickOneRendererComponent } from './renderers/pick-one/pick-one-renderer';
 import { PickOneRadioRendererComponent } from './renderers/pick-one/pick-one-radio-renderer';
 import { PickOneDropdownRendererComponent } from './renderers/pick-one/pick-one-dropdown-renderer';
+import { PickOneIconRendererComponent } from './renderers/pick-one/pick-one-icon-renderer';
 import { PickManyRendererComponent } from './renderers/pick-many/pick-many-renderer';
 import { PickManyChipRendererComponent } from './renderers/pick-many/pick-many-chip-renderer';
 import { PickManyToggleRendererComponent } from './renderers/pick-many/pick-many-toggle-renderer';
+import { PickManyIconRendererComponent } from './renderers/pick-many/pick-many-icon-renderer';
 
 import { Type } from '@krista/types/core/src/Type';
 import {
@@ -57,11 +59,13 @@ import {
   register('pick-one-renderer', PickOneRendererComponent, Type.PICK_ONE_FIELD, 'Color Swatches');
   register('pick-one-radio-renderer', PickOneRadioRendererComponent, Type.PICK_ONE_FIELD, 'Radio Cards');
   register('pick-one-dropdown-renderer', PickOneDropdownRendererComponent, Type.PICK_ONE_FIELD, 'Dropdown Select');
+  register('pick-one-icon-renderer', PickOneIconRendererComponent, Type.PICK_ONE_FIELD, 'Icon Cards');
 
   // ── Pick-Many (Checkboxes) variants ─────────────────────────────────
   register('pick-many-renderer', PickManyRendererComponent, Type.CHECKBOXES_FIELD, 'Emoji Grid');
   register('pick-many-chip-renderer', PickManyChipRendererComponent, Type.CHECKBOXES_FIELD, 'Chip Toggles');
   register('pick-many-toggle-renderer', PickManyToggleRendererComponent, Type.CHECKBOXES_FIELD, 'Toggle Switches');
+  register('pick-many-icon-renderer', PickManyIconRendererComponent, Type.CHECKBOXES_FIELD, 'Icon Tiles');
 
   // ── Expose runtime API ──────────────────────────────────────────────
   const api: DynamicFieldRenderersAPI = {

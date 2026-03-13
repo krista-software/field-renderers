@@ -5,46 +5,178 @@
   <title>Dynamic Field Renderers — Dev Test Page</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      padding: 32px;
+    }
+    .page-header {
+      margin-bottom: 32px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+    .page-header p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+    .form-section {
+      background: white;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .form-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .form-section .subtitle {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 12px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    pre#log {
+      background: #1e1e2e;
+      color: #a6e3a1;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 24px;
+    }
+  </style>
 </head>
-<body style="font-family: sans-serif; padding: 24px;">
-  <h2>Dynamic Field Renderers — Dev Test</h2>
-  <p>Custom elements are registered automatically by main.ts.</p>
+<body>
+  <div class="page-header">
+    <h1>Krista — Accident Details</h1>
+    <p>Dynamic field renderers demo — pick-one &amp; pick-many icon variants</p>
+  </div>
 
-  <h3>pick-one-renderer</h3>
-  <pick-one-renderer id="pickOne"></pick-one-renderer>
+  <!-- Type of Accident -->
+  <div class="form-section">
+    <h3>Type of Accident</h3>
+    <div class="subtitle">Select one</div>
+    <pick-one-icon-renderer id="accidentType"></pick-one-icon-renderer>
+  </div>
 
-  <h3>pick-many-renderer</h3>
-  <pick-many-renderer id="pickMany"></pick-many-renderer>
+  <div class="two-col">
+    <!-- Road Conditions -->
+    <div class="form-section">
+      <h3>Road Conditions</h3>
+      <div class="subtitle">Select all that apply</div>
+      <pick-many-icon-renderer id="roadConditions"></pick-many-icon-renderer>
+    </div>
 
-  <pre id="log" style="background:#f5f5f5;padding:12px;border-radius:6px;margin-top:16px;"></pre>
+    <!-- Vehicle Damage Level -->
+    <div class="form-section">
+      <h3>Vehicle Damage Level</h3>
+      <div class="subtitle">Select one</div>
+      <pick-one-icon-renderer id="damageLevel"></pick-one-icon-renderer>
+    </div>
+  </div>
+
+  <!-- Injuries Reported -->
+  <div class="form-section">
+    <h3>Injuries Reported</h3>
+    <div class="subtitle">Select one</div>
+    <pick-one-icon-renderer id="injuries"></pick-one-icon-renderer>
+  </div>
+
+  <pre id="log"></pre>
 
   <script>
-    // Feed test data into the custom elements once they are defined.
-    const testField = {
-      id: 'color',
-      options: [
-        { label: 'Red', value: 'red' },
-        { label: 'Green', value: 'green' },
-        { label: 'Blue', value: 'blue' }
-      ]
+    // ── Field configs ──────────────────────────────────────
+    const accidentTypeField = {
+      fieldId: 'accidentType',
+      attrs: {
+        options: [
+          'Rear-end collision',
+          'Side collision',
+          'Head-on collision',
+          'Parking accident',
+          'Hit and run',
+          'Other',
+        ],
+      },
     };
 
-    customElements.whenDefined('pick-one-renderer').then(() => {
-      const el = document.getElementById('pickOne');
-      el.field = testField;
-      el.value = 'green';
+    const roadConditionsField = {
+      fieldId: 'roadConditions',
+      attrs: {
+        options: [
+          'Wet road',
+          'Poor visibility',
+          'Heavy traffic',
+          'Construction zone',
+          'Night driving',
+          'None',
+        ],
+      },
+    };
+
+    const damageLevelField = {
+      fieldId: 'damageLevel',
+      attrs: {
+        options: [
+          'Minor damage',
+          'Moderate damage',
+          'Severe damage',
+          'Vehicle not drivable',
+        ],
+      },
+    };
+
+    const injuriesField = {
+      fieldId: 'injuries',
+      attrs: {
+        options: [
+          'No injuries',
+          'Minor injuries',
+          'Major injuries',
+          'Emergency services involved',
+        ],
+      },
+    };
+
+    // ── Wire up elements ───────────────────────────────────
+    customElements.whenDefined('pick-one-icon-renderer').then(() => {
+      const accType = document.getElementById('accidentType');
+      accType.field = accidentTypeField;
+
+      const damage = document.getElementById('damageLevel');
+      damage.field = damageLevelField;
+
+      const inj = document.getElementById('injuries');
+      inj.field = injuriesField;
     });
 
-    customElements.whenDefined('pick-many-renderer').then(() => {
-      const el = document.getElementById('pickMany');
-      el.field = testField;
-      el.value = ['red', 'blue'];
+    customElements.whenDefined('pick-many-icon-renderer').then(() => {
+      const road = document.getElementById('roadConditions');
+      road.field = roadConditionsField;
     });
 
-    // Log emitted events
+    // ── Log events ─────────────────────────────────────────
     document.addEventListener('field-value-change', (e) => {
       const log = document.getElementById('log');
-      log.textContent += JSON.stringify(e.detail) + '\n';
+      const ts = new Date().toLocaleTimeString();
+      log.textContent += `[${ts}] ${JSON.stringify(e.detail)}\n`;
+      log.scrollTop = log.scrollHeight;
     });
   </script>
 </body>

@@ -92,6 +92,28 @@ const KEYWORD_EMOJI: Record<string, string> = {
   // Colors
   'red': '🔴', 'blue': '🔵', 'green': '🟢', 'yellow': '🟡',
   'orange': '🟠', 'purple': '🟣', 'black': '⚫', 'white': '⚪',
+
+  // Accident types (single emoji for Twemoji image support)
+  'rear-end collision': '🚗', 'rear end collision': '🚗',
+  'side collision': '🚙', 'head-on collision': '💥', 'head on collision': '💥',
+  'parking accident': '🅿️', 'hit and run': '🏃', 'hit-and-run': '🏃',
+  'collision': '💥', 'accident': '🚨',
+
+  // Road conditions
+  'wet road': '🌧️', 'poor visibility': '🌫️', 'heavy traffic': '🚦',
+  'construction zone': '🚧', 'night driving': '🌙',
+  'construction': '🚧', 'visibility': '🌫️', 'traffic': '🚦',
+  'wet': '💧', 'night': '🌙',
+
+  // Vehicle damage
+  'minor damage': '🔧', 'moderate damage': '⚠️', 'severe damage': '🔴',
+  'vehicle not drivable': '🚫', 'not drivable': '🚫',
+  'damage': '🔧', 'drivable': '🚗',
+
+  // Injuries
+  'no injuries': '💚', 'minor injuries': '🩹', 'major injuries': '🏥',
+  'emergency services involved': '🚑', 'emergency services': '🚑',
+  'emergency': '🚑', 'injuries': '🤕', 'injury': '🤕',
 };
 
 /**
@@ -152,4 +174,34 @@ export function resolveOptionIcon(label: string, icon?: string): string {
 
   // Deterministic fallback
   return FALLBACK_EMOJIS[hashCode(lower) % FALLBACK_EMOJIS.length];
+}
+
+/**
+ * Converts an emoji character to its Twemoji CDN image URL (SVG).
+ *
+ * Twemoji provides consistent, high-quality vector emoji images
+ * that look identical across all platforms and browsers.
+ *
+ * @param emoji  The emoji string (single codepoint or with variation selectors).
+ * @returns A fully qualified URL to the Twemoji SVG asset.
+ */
+export function emojiToImageUrl(emoji: string): string {
+
+  const codePoints = [...emoji]
+    .map(c => c.codePointAt(0)!)
+    .filter(cp => cp !== 0xfe0f) // Strip variation selector-16
+    .map(cp => cp.toString(16))
+    .join('-');
+
+  return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${codePoints}.svg`;
+}
+
+/**
+ * Resolves an option label to a Twemoji image URL.
+ *
+ * Combines keyword → emoji resolution with emoji → image URL conversion.
+ */
+export function resolveOptionImageUrl(label: string, icon?: string): string {
+
+  return emojiToImageUrl(resolveOptionIcon(label, icon));
 }
