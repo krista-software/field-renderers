@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dynamic Field Renderers — Dev Test Page</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family: sans-serif; padding: 24px;">
+  <h2>Dynamic Field Renderers — Dev Test</h2>
+  <p>Custom elements are registered automatically by main.ts.</p>
+
+  <h3>pick-one-renderer</h3>
+  <pick-one-renderer id="pickOne"></pick-one-renderer>
+
+  <h3>pick-many-renderer</h3>
+  <pick-many-renderer id="pickMany"></pick-many-renderer>
+
+  <pre id="log" style="background:#f5f5f5;padding:12px;border-radius:6px;margin-top:16px;"></pre>
+
+  <script>
+    // Feed test data into the custom elements once they are defined.
+    const testField = {
+      id: 'color',
+      options: [
+        { label: 'Red', value: 'red' },
+        { label: 'Green', value: 'green' },
+        { label: 'Blue', value: 'blue' }
+      ]
+    };
+
+    customElements.whenDefined('pick-one-renderer').then(() => {
+      const el = document.getElementById('pickOne');
+      el.field = testField;
+      el.value = 'green';
+    });
+
+    customElements.whenDefined('pick-many-renderer').then(() => {
+      const el = document.getElementById('pickMany');
+      el.field = testField;
+      el.value = ['red', 'blue'];
+    });
+
+    // Log emitted events
+    document.addEventListener('field-value-change', (e) => {
+      const log = document.getElementById('log');
+      log.textContent += JSON.stringify(e.detail) + '\n';
+    });
+  </script>
+</body>
+</html>

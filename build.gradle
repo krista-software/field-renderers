@@ -1,0 +1,209 @@
+plugins {
+    id 'java-library'
+    id "com.github.node-gradle.node" version "7.0.1"
+}
+
+import java.util.regex.Pattern
+
+/*
+ * Use extension.name for archiveBaseName, extension.version for version.
+ * Resulting jar: <extension.name>-<extension.version>.jar e.g. ClientRenderers-1.0.0-rc1.jar
+ */
+def computedBaseName = ""
+def computedVersion = "local"
+
+jar.archiveBaseName = "client-renderers-extension"
+group = 'com.kristasoft.extensions.customer.default'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+node {
+    // Version of node to use
+    version = "22.18.0"
+    // If empty, the plugin will use the npm command bundled with Node.js
+    npmVersion = ""
+    // Download and install a specific Node.js version
+    download = true
+    // The directory where Node.js is unpacked (when download is true)
+    workDir = file("$projectDir/.gradle/nodejs")
+    // The directory where npm is installed (when a specific version is defined)
+    npmWorkDir = file("$projectDir/.gradle/npm")
+    // The Node.js project directory location (where package.json lives)
+    nodeProjectDir = file("$projectDir/src/main/ui/")
+}
+
+System.setProperty("extensionVersion", version.toString())
+
+// Install packages locally
+tasks.register('installPackages', NpmTask) {
+    dependsOn 'nodeSetup'
+    args = ['install']
+}
+
+// Build and create the renderer JS bundle
+tasks.register('buildRendererJs', NpmTask) {
+    dependsOn 'installPackages'
+    args = ['run', 'build:elements']
+}
+
+tasks.register('buildUI') { dependsOn 'buildRendererJs' }
+
+compileJava.dependsOn clean
+compileJava.dependsOn buildUI
+
+test {
+    useJUnitPlatform()
+}
+
+repositories {
+    maven {
+        url "https://extension.qa-in.eng.krista.app/extension/api/_s_pEqa08tRA_pD2wIWUkkxrA_e_e/rest/repository"
+    }
+    mavenCentral()
+    mavenLocal()
+}
+
+dependencies {
+    annotationProcessor 'app.krista:extension-impl-anno-processors:1.0.124-rc1'
+    compileOnly 'app.krista:krista-apis:1.0.124-rc1'
+    compileOnly 'org.glassfish.hk2:hk2-api:2.6.1'
+}
+
+// Copy dist into resource folder
+processResources {
+    dependsOn 'buildRendererJs'
+    from("$projectDir/src/main/ui/dist/dynamic-field-renderers/browser") {
+        include 'dynamic-field-renderers.js'
+        into 'js'
+    }
+}
+
+tasks.register("createSourceDir") {
+    dependsOn 'processResources'
+    doLast {
+        mkdir "$projectDir/build/classes/java/main/META-INF/project"
+    }
+}
+
+tasks.register("copyGradleFile", Copy) {
+    dependsOn 'createSourceDir'
+    from("$projectDir/build.gradle")
+    into("$projectDir/build/classes/java/main/META-INF/project/")
+}
+
+tasks.register("includeSources", Copy) {
+    dependsOn 'copyGradleFile'
+    from("$projectDir/src")
+    into("$projectDir/build/classes/java/main/META-INF/project/src")
+}
+
+tasks.register('cleanDir', Delete) {
+    delete "$projectDir/src/main/ui/dist"
+    delete "$projectDir/src/main/ui/node_modules"
+}
+
+/*
+    Task to generate release.properties in the format:
+    extension.version=<version>
+    extension.name=<name>
+ */
+abstract class GenerateReleasePropertiesTask extends DefaultTask {
+    @TaskAction
+    def generateProperties() {
+        def extensionFilePath = 'src/main/java/app/krista/extensions/clientrenderers/ClientRenderersExtension.java'
+        def extensionFile = project.file(extensionFilePath)
+        if (!extensionFile.exists()) {
+            throw new GradleException("Extension file not found: ${extensionFilePath}")
+        }
+        def properties = new Properties()
+        def keyValuePattern = Pattern.compile(/(\w+)\s*=\s*"([^"]+)"/)
+        extractAnnotationInfo(extensionFile, "@Extension", keyValuePattern) { key, value ->
+            if (key == "name") {
+                properties.setProperty("extension.name", value)
+                logger.lifecycle("Found extension name: ${value}")
+            } else if (key == "version") {
+                properties.setProperty("extension.version", value)
+                logger.lifecycle("Found extension version: ${value}")
+            }
+        }
+        if (!properties.getProperty('extension.version')) {
+            throw new GradleException("Could not find extension version in ${extensionFilePath}")
+        }
+        def releasePropertiesFile = project.file('release.properties')
+        def content = properties.collect { key, value -> "${key}=${value}" }.join('\n')
+        releasePropertiesFile.text = content + '\n'
+        logger.lifecycle("Generated release.properties with content:\n${content}")
+    }
+
+    private static void extractAnnotationInfo(File file, String annotationName, Pattern keyValuePattern, Closure processProperty) {
+        StringBuilder annotationText = new StringBuilder()
+        boolean inAnnotation = false
+        file.eachLine { line ->
+            line = line.trim()
+            if (line.contains(annotationName)) {
+                inAnnotation = true
+            }
+            if (inAnnotation) {
+                annotationText.append(line)
+                if (line.contains(")")) {
+                    inAnnotation = false
+                    def matcher = keyValuePattern.matcher(annotationText.toString())
+                    while (matcher.find()) {
+                        def key = matcher.group(1)
+                        def value = matcher.group(2)
+                        processProperty.call(key, value)
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register('generateReleaseProperties', GenerateReleasePropertiesTask) {
+    group = 'build'
+    description = 'Generates release.properties file with extension version and name'
+}
+
+tasks.register("setReleaseProperties") {
+    dependsOn("generateReleaseProperties")
+    doFirst {
+        def releasePropsFile = file("release.properties")
+        if (releasePropsFile.exists()) {
+            def props = new Properties()
+            releasePropsFile.withInputStream { stream -> props.load(stream) }
+            computedBaseName = (props['extension.name'] ?: computedBaseName).replaceAll(/\s+/, "")
+            computedVersion = props['extension.version'] ?: computedVersion
+
+            project.ext.set("finalBaseName", computedBaseName)
+            project.version = computedVersion
+
+            println "✔ Loaded extension name = ${computedBaseName}, version = ${computedVersion}"
+        } else {
+            logger.warn("⚠ release.properties not found; using default values.")
+            project.ext.set("finalBaseName", computedBaseName)
+            project.version = computedVersion
+        }
+    }
+}
+
+tasks.named("jar") {
+    dependsOn tasks.named("generateReleaseProperties")
+    dependsOn 'includeSources'
+}
+
+jar {
+    dependsOn tasks.named("setReleaseProperties")
+    archiveBaseName = project.ext.has("finalBaseName") ? project.ext.finalBaseName : "ClientRenderers"
+
+    manifest {
+    }
+    exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar.finalizedBy(cleanDir)

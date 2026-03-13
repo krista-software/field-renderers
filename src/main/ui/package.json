@@ -1,0 +1,32 @@
+{
+  "name": "@krista/dynamic-field-renderers",
+  "version": "1.1.0",
+  "description": "Dynamic field renderer Web Components with multiple renderer variants per field type, built with Angular Elements",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build --configuration production",
+    "build:elements": "ng build --configuration production && node build-elements.js",
+    "serve:elements": "npm run build:elements && npx serve dist/dynamic-field-renderers/browser -l 4201 --cors",
+    "watch": "ng build --watch --configuration development"
+  },
+  "packageManager": "npm@10.9.3",
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/elements": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@krista/types": "^0.1.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.0",
+    "@angular/cli": "^21.2.0",
+    "@angular/compiler-cli": "^21.2.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2"
+  }
+}

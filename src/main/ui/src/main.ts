@@ -1,0 +1,120 @@
+/**
+ * Entry point for the dynamic-field-renderers bundle.
+ *
+ * Uses `createApplication` (no NgModule, no bootstrapApplication) to obtain
+ * an injector, then registers each renderer as a custom element via
+ * Angular Elements `createCustomElement`.
+ *
+ * After registration, exposes a manifest on `window.__DYNAMIC_FIELD_RENDERERS__`
+ * so the host application can discover available renderers at runtime.
+ */
+import { createApplication } from '@angular/platform-browser';
+import { createCustomElement } from '@angular/elements';
+import { provideZonelessChangeDetection } from '@angular/core';
+
+import { PickOneRendererComponent } from './renderers/pick-one/pick-one-renderer';
+import { PickOneRadioRendererComponent } from './renderers/pick-one/pick-one-radio-renderer';
+import { PickOneDropdownRendererComponent } from './renderers/pick-one/pick-one-dropdown-renderer';
+import { PickManyRendererComponent } from './renderers/pick-many/pick-many-renderer';
+import { PickManyChipRendererComponent } from './renderers/pick-many/pick-many-chip-renderer';
+import { PickManyToggleRendererComponent } from './renderers/pick-many/pick-many-toggle-renderer';
+
+import { Type } from '@krista/types/core/src/Type';
+import {
+  DynamicFieldRenderersAPI,
+  RendererManifestEntry,
+} from './renderers/models';
+
+(async () => {
+
+  const app = await createApplication({
+    providers: [
+      provideZonelessChangeDetection(),
+    ],
+  });
+
+  const registeredRenderers: RendererManifestEntry[] = [];
+
+  // Helper to register a custom element and record it in the manifest.
+  const register = (
+    tagName: string,
+    component: any,
+    type: Type,
+    label: string,
+  ) => {
+
+    const element = createCustomElement(component, {
+      injector: app.injector,
+    });
+    if (!customElements.get(tagName)) {
+
+      customElements.define(tagName, element);
+    }
+    registeredRenderers.push({ tagName, type, label });
+  };
+
+  // ── Pick-One (PickOne) variants ──────────────────────────────────────
+  register('pick-one-renderer', PickOneRendererComponent, Type.PICK_ONE_FIELD, 'Color Swatches');
+  register('pick-one-radio-renderer', PickOneRadioRendererComponent, Type.PICK_ONE_FIELD, 'Radio Cards');
+  register('pick-one-dropdown-renderer', PickOneDropdownRendererComponent, Type.PICK_ONE_FIELD, 'Dropdown Select');
+
+  // ── Pick-Many (Checkboxes) variants ─────────────────────────────────
+  register('pick-many-renderer', PickManyRendererComponent, Type.CHECKBOXES_FIELD, 'Emoji Grid');
+  register('pick-many-chip-renderer', PickManyChipRendererComponent, Type.CHECKBOXES_FIELD, 'Chip Toggles');
+  register('pick-many-toggle-renderer', PickManyToggleRendererComponent, Type.CHECKBOXES_FIELD, 'Toggle Switches');
+
+  // ── Expose runtime API ──────────────────────────────────────────────
+  const api: DynamicFieldRenderersAPI = {
+
+    version: '1.1.0',
+    renderers: registeredRenderers,
+
+    getTypes(): Type[] {
+
+      return [...new Set(registeredRenderers.map(r => r.type))];
+    },
+
+    getRenderersByType(type: Type): RendererManifestEntry[] {
+
+      return registeredRenderers.filter(r => r.type === type);
+    },
+
+    createElement(tagName: string, field: Record<string, unknown>, value?: string | string[] | null): HTMLElement | null {
+
+      const entry = registeredRenderers.find(r => r.tagName === tagName);
+      if (!entry) {
+
+        return null;
+      }
+      const el = document.createElement(tagName);
+      (el as any).field = field;
+      if (value !== undefined && value !== null) {
+
+        (el as any).value = value;
+      }
+      return el;
+    },
+
+    createRenderer(tagName: string, field: Record<string, unknown>, onChange: (detail: { fieldId: string; value: string | string[] }) => void, value?: string | string[] | null) {
+
+      const el = api.createElement(tagName, field, value);
+      if (!el) {
+
+        return null;
+      }
+      const listener = (event: Event) => onChange((event as CustomEvent).detail);
+      el.addEventListener('field-value-change', listener);
+      return {
+        element: el,
+        destroy: () => {
+
+          el.removeEventListener('field-value-change', listener);
+          el.remove();
+        },
+      };
+    },
+  };
+  (window as any).__DYNAMIC_FIELD_RENDERERS__ = api;
+
+  console.log('[dynamic-field-renderers] Registered:', registeredRenderers.map(r => r.tagName));
+})();
