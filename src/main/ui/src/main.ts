@@ -119,6 +119,4 @@ import {
     },
   };
   (window as any).__DYNAMIC_FIELD_RENDERERS__ = api;
-
-  console.log('[dynamic-field-renderers] Registered:', registeredRenderers.map(r => r.tagName));
 })();
