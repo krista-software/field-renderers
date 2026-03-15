@@ -98,6 +98,13 @@
     <pick-one-icon-renderer id="injuries"></pick-one-icon-renderer>
   </div>
 
+  <!-- Body Parts — Pain/Injury Location -->
+  <div class="form-section">
+    <h3>Body Parts — Pain/Injury Location</h3>
+    <div class="subtitle">Click on body parts to select areas of pain or injury</div>
+    <pick-many-body-renderer id="bodyParts"></pick-many-body-renderer>
+  </div>
+
   <pre id="log"></pre>
 
   <script>
@@ -154,6 +161,24 @@
       },
     };
 
+    const bodyPartsField = {
+      fieldId: 'bodyParts',
+      attrs: {
+        options: [
+          'Head', 'Neck',
+          'Left Shoulder', 'Right Shoulder',
+          'Left Upper Arm', 'Right Upper Arm',
+          'Left Lower Arm', 'Right Lower Arm',
+          'Left Hand', 'Right Hand',
+          'Chest', 'Abdomen',
+          'Upper Back', 'Lower Back',
+          'Left Upper Leg', 'Right Upper Leg',
+          'Left Lower Leg', 'Right Lower Leg',
+          'Left Foot', 'Right Foot',
+        ],
+      },
+    };
+
     // ── Wire up elements ───────────────────────────────────
     customElements.whenDefined('pick-one-icon-renderer').then(() => {
       const accType = document.getElementById('accidentType');
@@ -169,6 +194,11 @@
     customElements.whenDefined('pick-many-icon-renderer').then(() => {
       const road = document.getElementById('roadConditions');
       road.field = roadConditionsField;
+    });
+
+    customElements.whenDefined('pick-many-body-renderer').then(() => {
+      const body = document.getElementById('bodyParts');
+      body.field = bodyPartsField;
     });
 
     // ── Log events ─────────────────────────────────────────
