@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { BaseRenderer } from '../base-renderer';
+import { BODY_FRONT_PNG } from './body-image-assets';
 
 /**
  * Position of a hotspot dot overlaid on the body image.
@@ -578,11 +579,14 @@ export class PickManyBodyImageRendererComponent extends BaseRenderer<string[]> {
 
   // ── Image URL ─────────────────────────────────────────────────────
 
-  /** Resolve the body image URL from field config or fall back to default. */
+  /**
+   * Resolve the body image URL from field config or fall back to the inlined
+   * base64 data URI so the bundle remains fully self-contained.
+   */
   bodyImageUrl(): string {
 
     const f = this.field();
-    return f?.['attrs']?.bodyImage ?? 'body-front.png';
+    return f?.['attrs']?.bodyImage ?? BODY_FRONT_PNG;
   }
 
   // ── Option routing ────────────────────────────────────────────────

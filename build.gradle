@@ -62,15 +62,15 @@ test {
 
 repositories {
     maven {
-        url "https://extension.qa-in.eng.krista.app/extension/api/_s_pEqa08tRA_pD2wIWUkkxrA_e_e/rest/repository"
+        url "https://packages.cicd.in.antbrains.com/artifactory/libs-release"
     }
     mavenCentral()
     mavenLocal()
 }
 
 dependencies {
-    annotationProcessor 'app.krista:extension-impl-anno-processors:1.0.124-rc1'
-    compileOnly 'app.krista:krista-apis:1.0.124-rc1'
+    annotationProcessor 'app.krista:extension-impl-anno-processors:1.0.124-rc3'
+    compileOnly 'app.krista:krista-apis:1.0.124-rc3'
     compileOnly 'org.glassfish.hk2:hk2-api:2.6.1'
 }
 
