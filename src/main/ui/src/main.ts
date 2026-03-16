@@ -21,6 +21,7 @@ import { PickManyChipRendererComponent } from './renderers/pick-many/pick-many-c
 import { PickManyToggleRendererComponent } from './renderers/pick-many/pick-many-toggle-renderer';
 import { PickManyIconRendererComponent } from './renderers/pick-many/pick-many-icon-renderer';
 import { PickManyBodyRendererComponent } from './renderers/pick-many/pick-many-body-renderer';
+import { PickManyBodyImageRendererComponent } from './renderers/pick-many/pick-many-body-image-renderer';
 
 import { Type } from '@krista/types/core/src/Type';
 import {
@@ -68,6 +69,7 @@ import {
   register('pick-many-toggle-renderer', PickManyToggleRendererComponent, Type.CHECKBOXES_FIELD, 'Toggle Switches');
   register('pick-many-icon-renderer', PickManyIconRendererComponent, Type.CHECKBOXES_FIELD, 'Icon Tiles');
   register('pick-many-body-renderer', PickManyBodyRendererComponent, Type.CHECKBOXES_FIELD, 'Body Map');
+  register('pick-many-body-image-renderer', PickManyBodyImageRendererComponent, Type.CHECKBOXES_FIELD, 'Body Image Map');
 
   // ── Expose runtime API ──────────────────────────────────────────────
   const api: DynamicFieldRenderersAPI = {

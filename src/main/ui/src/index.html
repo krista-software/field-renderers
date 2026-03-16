@@ -98,16 +98,78 @@
     <pick-one-icon-renderer id="injuries"></pick-one-icon-renderer>
   </div>
 
-  <!-- Body Parts — Pain/Injury Location -->
+  <!-- Body Parts — SVG Silhouette -->
   <div class="form-section">
-    <h3>Body Parts — Pain/Injury Location</h3>
-    <div class="subtitle">Click on body parts to select areas of pain or injury</div>
+    <h3>Body Parts — Pain/Injury Location (SVG)</h3>
+    <div class="subtitle">Click on body regions to select areas of pain or injury</div>
     <pick-many-body-renderer id="bodyParts"></pick-many-body-renderer>
+  </div>
+
+  <!-- Body Parts — Image Overlay -->
+  <div class="form-section">
+    <h3>Body Parts — Pain/Injury Location (Image)</h3>
+    <div class="subtitle">Click on the red dots to select areas of pain or injury</div>
+    <pick-many-body-image-renderer id="bodyPartsImage"></pick-many-body-image-renderer>
+  </div>
+
+  <!-- ── Calibration Tool ───────────────────────────────── -->
+  <div class="form-section">
+    <h3>Calibration Tool</h3>
+    <div class="subtitle">Click on each body part to get its exact percentage coordinates. Results appear below.</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="calibration-container" style="position:relative;max-width:380px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="body-front.png" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div id="cal-dot" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div id="cal-coords" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre id="cal-log" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:600px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="document.getElementById('cal-log').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
   </div>
 
   <pre id="log"></pre>
 
   <script>
+    // ── Calibration Tool ────────────────────────────────
+    (function() {
+      const container = document.getElementById('calibration-container');
+      const dot = document.getElementById('cal-dot');
+      const coords = document.getElementById('cal-coords');
+      const calLog = document.getElementById('cal-log');
+      let clickCount = 0;
+
+      const bodyParts = [
+        'Head', 'Neck', 'Left Shoulder', 'Right Shoulder',
+        'Chest', 'Upper Back',
+        'Left Upper Arm', 'Right Upper Arm',
+        'Abdomen', 'Lower Back',
+        'Left Lower Arm', 'Right Lower Arm',
+        'Left Hand', 'Right Hand',
+        'Left Upper Leg', 'Right Upper Leg',
+        'Left Lower Leg', 'Right Lower Leg',
+        'Left Foot', 'Right Foot',
+      ];
+
+      container.addEventListener('click', function(e) {
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const leftPct = (x / rect.width * 100).toFixed(1);
+        const topPct = (y / rect.height * 100).toFixed(1);
+
+        dot.style.display = 'block';
+        dot.style.left = leftPct + '%';
+        dot.style.top = topPct + '%';
+
+        const partName = clickCount < bodyParts.length ? bodyParts[clickCount] : '???';
+        coords.innerHTML = `<b>${partName}</b>: top: <b>${topPct}</b>, left: <b>${leftPct}</b>`;
+        calLog.textContent += `{ name: '${partName}',`.padEnd(32) + `top: ${topPct},`.padEnd(12) + `left: ${leftPct}`.padEnd(12) + `},\n`;
+        calLog.scrollTop = calLog.scrollHeight;
+        clickCount++;
+      });
+    })();
     // ── Field configs ──────────────────────────────────────
     const accidentTypeField = {
       fieldId: 'accidentType',
@@ -199,6 +261,11 @@
     customElements.whenDefined('pick-many-body-renderer').then(() => {
       const body = document.getElementById('bodyParts');
       body.field = bodyPartsField;
+    });
+
+    customElements.whenDefined('pick-many-body-image-renderer').then(() => {
+      const bodyImg = document.getElementById('bodyPartsImage');
+      bodyImg.field = bodyPartsField;
     });
 
     // ── Log events ─────────────────────────────────────────
