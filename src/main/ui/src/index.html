@@ -65,7 +65,29 @@
 <body>
   <div class="page-header">
     <h1>Krista — Accident Details</h1>
-    <p>Dynamic field renderers demo — pick-one &amp; pick-many icon variants</p>
+    <p>Dynamic field renderers demo — input fields, pick-one &amp; pick-many variants</p>
+  </div>
+
+  <!-- ── Claimant Information ──────────────────────────────── -->
+  <div class="form-section">
+    <h3>Claimant Information</h3>
+    <div class="subtitle">Enter your personal details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+      <text-renderer id="fullName"></text-renderer>
+      <email-renderer id="emailAddr"></email-renderer>
+      <phone-renderer id="phoneNum"></phone-renderer>
+    </div>
+  </div>
+
+  <!-- ── Accident Details (input fields) ──────────────────── -->
+  <div class="form-section">
+    <h3>Accident Details</h3>
+    <div class="subtitle">Provide information about the accident</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <date-renderer id="accidentDate"></date-renderer>
+      <number-renderer id="vehiclesInvolved"></number-renderer>
+    </div>
+    <paragraph-renderer id="accidentDesc"></paragraph-renderer>
   </div>
 
   <!-- Type of Accident -->
@@ -112,6 +134,13 @@
     <pick-many-body-image-renderer id="bodyPartsImage"></pick-many-body-image-renderer>
   </div>
 
+  <!-- Car Damage — Image Overlay -->
+  <div class="form-section">
+    <h3>Vehicle Damage — Damage Location</h3>
+    <div class="subtitle">Click on the red dots to select areas of vehicle damage</div>
+    <pick-many-car-image-renderer id="carDamage"></pick-many-car-image-renderer>
+  </div>
+
   <!-- ── Calibration Tool ───────────────────────────────── -->
   <div class="form-section">
     <h3>Calibration Tool</h3>
@@ -129,10 +158,160 @@
     </div>
   </div>
 
+  <!-- ── Car Calibration Tools ─────────────────────────── -->
+  <div class="form-section">
+    <h3>Car Calibration — Front View</h3>
+    <div class="subtitle">Click on each part in order: Front Bumper, Hood, Windshield, Left Headlight, Right Headlight, Grille, Left Front Fender, Right Front Fender</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="cal-car-front" style="position:relative;max-width:420px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="car-front.svg" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div class="cal-dot-car" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div class="cal-coords-car" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre class="cal-log-car" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:400px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="this.parentElement.querySelector('.cal-log-car').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Car Calibration — Rear View</h3>
+    <div class="subtitle">Click on each part in order: Rear Bumper, Trunk, Rear Windshield, Left Tail Light, Right Tail Light, Rear License Plate</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="cal-car-rear" style="position:relative;max-width:420px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="car-rear.svg" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div class="cal-dot-car" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div class="cal-coords-car" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre class="cal-log-car" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:400px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="this.parentElement.querySelector('.cal-log-car').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Car Calibration — Left Side View</h3>
+    <div class="subtitle">Click on each part in order: Left Front Door, Left Rear Door, Left Side Mirror, Left Front Wheel, Left Rear Wheel, Left Rocker Panel, Left Quarter Panel</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="cal-car-left" style="position:relative;max-width:500px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="car-left.svg" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div class="cal-dot-car" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div class="cal-coords-car" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre class="cal-log-car" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:400px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="this.parentElement.querySelector('.cal-log-car').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Car Calibration — Right Side View</h3>
+    <div class="subtitle">Click on each part in order: Right Front Door, Right Rear Door, Right Side Mirror, Right Front Wheel, Right Rear Wheel, Right Rocker Panel, Right Quarter Panel</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="cal-car-right" style="position:relative;max-width:500px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="car-right.svg" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div class="cal-dot-car" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div class="cal-coords-car" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre class="cal-log-car" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:400px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="this.parentElement.querySelector('.cal-log-car').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h3>Car Calibration — Top View</h3>
+    <div class="subtitle">Click on each part in order: Roof, Sunroof</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="cal-car-top" style="position:relative;max-width:500px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="car-top.svg" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div class="cal-dot-car" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div class="cal-coords-car" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre class="cal-log-car" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:400px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="this.parentElement.querySelector('.cal-log-car').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Body Calibration Tool ───────────────────────────────── -->
+  <div class="form-section">
+    <h3>Body Calibration Tool</h3>
+    <div class="subtitle">Click on each body part to get its exact percentage coordinates. Results appear below.</div>
+    <div style="display:flex;gap:24px;align-items:flex-start;">
+      <div id="calibration-container" style="position:relative;max-width:380px;width:100%;cursor:crosshair;user-select:none;">
+        <img src="body-front.png" style="width:100%;height:auto;display:block;border-radius:12px;pointer-events:none;" draggable="false">
+        <div id="cal-dot" style="position:absolute;width:14px;height:14px;border-radius:50%;background:red;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:10;"></div>
+      </div>
+      <div style="flex:1;min-width:280px;">
+        <div id="cal-coords" style="font-family:'SF Mono','Fira Code',monospace;font-size:13px;padding:8px 12px;background:#f0f0f0;border-radius:8px;margin-bottom:12px;min-height:40px;color:#333;">Click on the image →</div>
+        <pre id="cal-log" style="background:#1e1e2e;color:#a6e3a1;padding:12px 16px;border-radius:8px;font-size:11px;font-family:'SF Mono','Fira Code',monospace;max-height:600px;overflow-y:auto;white-space:pre;"></pre>
+        <button onclick="document.getElementById('cal-log').textContent=''" style="margin-top:8px;padding:6px 14px;font-size:12px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:white;">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
   <pre id="log"></pre>
 
   <script>
-    // ── Calibration Tool ────────────────────────────────
+    // ── Car Calibration Tools ────────────────────────────
+    (function() {
+      const carCalViews = [
+        {
+          containerId: 'cal-car-front',
+          parts: ['Front Bumper', 'Hood', 'Windshield', 'Left Headlight', 'Right Headlight', 'Grille', 'Left Front Fender', 'Right Front Fender'],
+        },
+        {
+          containerId: 'cal-car-rear',
+          parts: ['Rear Bumper', 'Trunk', 'Rear Windshield', 'Left Tail Light', 'Right Tail Light', 'Rear License Plate'],
+        },
+        {
+          containerId: 'cal-car-left',
+          parts: ['Left Front Door', 'Left Rear Door', 'Left Side Mirror', 'Left Front Wheel', 'Left Rear Wheel', 'Left Rocker Panel', 'Left Quarter Panel'],
+        },
+        {
+          containerId: 'cal-car-right',
+          parts: ['Right Front Door', 'Right Rear Door', 'Right Side Mirror', 'Right Front Wheel', 'Right Rear Wheel', 'Right Rocker Panel', 'Right Quarter Panel'],
+        },
+        {
+          containerId: 'cal-car-top',
+          parts: ['Roof', 'Sunroof'],
+        },
+      ];
+
+      carCalViews.forEach(function(viewDef) {
+        const container = document.getElementById(viewDef.containerId);
+        const dot = container.querySelector('.cal-dot-car');
+        const coordsEl = container.parentElement.querySelector('.cal-coords-car');
+        const logEl = container.parentElement.querySelector('.cal-log-car');
+        let clickCount = 0;
+
+        container.addEventListener('click', function(e) {
+          const rect = container.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const leftPct = (x / rect.width * 100).toFixed(1);
+          const topPct = (y / rect.height * 100).toFixed(1);
+
+          dot.style.display = 'block';
+          dot.style.left = leftPct + '%';
+          dot.style.top = topPct + '%';
+
+          const partName = clickCount < viewDef.parts.length ? viewDef.parts[clickCount] : '???';
+          coordsEl.innerHTML = '<b>' + partName + '</b>: top: <b>' + topPct + '</b>, left: <b>' + leftPct + '</b>';
+          logEl.textContent += ("{ name: '" + partName + "',").padEnd(36) + ('top: ' + topPct + ',').padEnd(14) + ('left: ' + leftPct).padEnd(14) + '},\n';
+          logEl.scrollTop = logEl.scrollHeight;
+          clickCount++;
+        });
+      });
+    })();
+
+    // ── Body Calibration Tool ────────────────────────────
     (function() {
       const container = document.getElementById('calibration-container');
       const dot = document.getElementById('cal-dot');
@@ -170,6 +349,47 @@
         clickCount++;
       });
     })();
+    // ── Input field configs ───────────────────────────────────
+    const fullNameField = {
+      fieldId: 'fullName',
+      label: 'Full Name',
+      required: true,
+      attrs: { placeholder: 'Enter your full name', maxLength: 100 },
+    };
+
+    const emailAddrField = {
+      fieldId: 'emailAddr',
+      label: 'Email Address',
+      required: true,
+      attrs: { placeholder: 'name@example.com' },
+    };
+
+    const phoneNumField = {
+      fieldId: 'phoneNum',
+      label: 'Phone Number',
+      attrs: { placeholder: '+1 (555) 123-4567' },
+    };
+
+    const accidentDateField = {
+      fieldId: 'accidentDate',
+      label: 'Date of Accident',
+      required: true,
+      attrs: { maxDate: new Date().toISOString().split('T')[0] },
+    };
+
+    const vehiclesInvolvedField = {
+      fieldId: 'vehiclesInvolved',
+      label: 'Number of Vehicles Involved',
+      required: true,
+      attrs: { min: 1, max: 20, step: 1, placeholder: '0' },
+    };
+
+    const accidentDescField = {
+      fieldId: 'accidentDesc',
+      label: 'Accident Description',
+      attrs: { placeholder: 'Describe what happened...', maxLength: 2000, rows: 4 },
+    };
+
     // ── Field configs ──────────────────────────────────────
     const accidentTypeField = {
       fieldId: 'accidentType',
@@ -223,6 +443,31 @@
       },
     };
 
+    const carDamageField = {
+      fieldId: 'carDamage',
+      attrs: {
+        options: [
+          // Front view
+          'Front Bumper', 'Hood', 'Windshield',
+          'Left Headlight', 'Right Headlight',
+          'Grille', 'Left Front Fender', 'Right Front Fender',
+          // Rear view
+          'Rear Bumper', 'Trunk', 'Rear Windshield',
+          'Left Tail Light', 'Right Tail Light', 'Rear License Plate',
+          // Left side view
+          'Left Front Door', 'Left Rear Door', 'Left Side Mirror',
+          'Left Front Wheel', 'Left Rear Wheel',
+          'Left Rocker Panel', 'Left Quarter Panel',
+          // Right side view
+          'Right Front Door', 'Right Rear Door', 'Right Side Mirror',
+          'Right Front Wheel', 'Right Rear Wheel',
+          'Right Rocker Panel', 'Right Quarter Panel',
+          // Top view
+          'Roof', 'Sunroof',
+        ],
+      },
+    };
+
     const bodyPartsField = {
       fieldId: 'bodyParts',
       attrs: {
@@ -241,7 +486,32 @@
       },
     };
 
-    // ── Wire up elements ───────────────────────────────────
+    // ── Wire up input elements ─────────────────────────────
+    customElements.whenDefined('text-renderer').then(() => {
+      document.getElementById('fullName').field = fullNameField;
+    });
+
+    customElements.whenDefined('email-renderer').then(() => {
+      document.getElementById('emailAddr').field = emailAddrField;
+    });
+
+    customElements.whenDefined('phone-renderer').then(() => {
+      document.getElementById('phoneNum').field = phoneNumField;
+    });
+
+    customElements.whenDefined('date-renderer').then(() => {
+      document.getElementById('accidentDate').field = accidentDateField;
+    });
+
+    customElements.whenDefined('number-renderer').then(() => {
+      document.getElementById('vehiclesInvolved').field = vehiclesInvolvedField;
+    });
+
+    customElements.whenDefined('paragraph-renderer').then(() => {
+      document.getElementById('accidentDesc').field = accidentDescField;
+    });
+
+    // ── Wire up pick elements ────────────────────────────────
     customElements.whenDefined('pick-one-icon-renderer').then(() => {
       const accType = document.getElementById('accidentType');
       accType.field = accidentTypeField;
@@ -266,6 +536,11 @@
     customElements.whenDefined('pick-many-body-image-renderer').then(() => {
       const bodyImg = document.getElementById('bodyPartsImage');
       bodyImg.field = bodyPartsField;
+    });
+
+    customElements.whenDefined('pick-many-car-image-renderer').then(() => {
+      const carDmg = document.getElementById('carDamage');
+      carDmg.field = carDamageField;
     });
 
     // ── Log events ─────────────────────────────────────────

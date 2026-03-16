@@ -22,6 +22,14 @@ import { PickManyToggleRendererComponent } from './renderers/pick-many/pick-many
 import { PickManyIconRendererComponent } from './renderers/pick-many/pick-many-icon-renderer';
 import { PickManyBodyRendererComponent } from './renderers/pick-many/pick-many-body-renderer';
 import { PickManyBodyImageRendererComponent } from './renderers/pick-many/pick-many-body-image-renderer';
+import { PickManyCarImageRendererComponent } from './renderers/pick-many/pick-many-car-image-renderer';
+
+import { TextRendererComponent } from './renderers/input/text-renderer';
+import { NumberRendererComponent } from './renderers/input/number-renderer';
+import { ParagraphRendererComponent } from './renderers/input/paragraph-renderer';
+import { EmailRendererComponent } from './renderers/input/email-renderer';
+import { PhoneRendererComponent } from './renderers/input/phone-renderer';
+import { DateRendererComponent } from './renderers/input/date-renderer';
 
 import { Type } from '@krista/types/core/src/Type';
 import {
@@ -70,6 +78,15 @@ import {
   register('pick-many-icon-renderer', PickManyIconRendererComponent, Type.CHECKBOXES_FIELD, 'Icon Tiles');
   register('pick-many-body-renderer', PickManyBodyRendererComponent, Type.CHECKBOXES_FIELD, 'Body Map');
   register('pick-many-body-image-renderer', PickManyBodyImageRendererComponent, Type.CHECKBOXES_FIELD, 'Body Image Map');
+  register('pick-many-car-image-renderer', PickManyCarImageRendererComponent, Type.CHECKBOXES_FIELD, 'Car Image Map');
+
+  // ── Input field variants ──────────────────────────────────────────
+  register('text-renderer', TextRendererComponent, Type.TEXT_FIELD, 'Text Input');
+  register('number-renderer', NumberRendererComponent, Type.NUMBER_FIELD, 'Number Input');
+  register('paragraph-renderer', ParagraphRendererComponent, Type.PARAGRAPH_FIELD, 'Paragraph');
+  register('email-renderer', EmailRendererComponent, Type.EMAIL_FIELD, 'Email Input');
+  register('phone-renderer', PhoneRendererComponent, Type.PHONE_FIELD, 'Phone Input');
+  register('date-renderer', DateRendererComponent, Type.DATE_FIELD, 'Date Picker');
 
   // ── Expose runtime API ──────────────────────────────────────────────
   const api: DynamicFieldRenderersAPI = {

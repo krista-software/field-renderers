@@ -13,7 +13,7 @@ import app.krista.extension.impl.anno.Java;
         ecosystemVersion = "0e6df6db-270b-4e19-88b4-d93ed122e3bb")
 
 @Extension(
-        version = "1.0.0-5",
+        version = "1.0.0-6",
         name = "Field Renderers",
         jaxrsId = "client-renderers",
         implementingDomainIds = "catEntryDomain_c6bdbbb7-96c6-4354-a3bc-b5aa50f673a2"
