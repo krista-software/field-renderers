@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Field Renderers — Component Showcase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --page-bg:        #f6f7f9;
+      --card-bg:        #ffffff;
+      --card-border:    #e8eaed;
+      --card-shadow:    0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      --card-shadow-hover: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+      --header-bg:      #0f172a;
+      --header-text:    #f8fafc;
+      --accent:         #6366f1;
+      --accent-light:   #eef2ff;
+      --section-title:  #0f172a;
+      --card-title:     #1e293b;
+      --card-sub:       #64748b;
+      --badge-bg:       #f1f5f9;
+      --badge-text:     #475569;
+      --badge-border:   #e2e8f0;
+      --log-bg:         #0f172a;
+      --log-text:       #86efac;
+      --log-border:     #1e293b;
+      --divider:        #e2e8f0;
+      --footer-text:    #94a3b8;
+      --font-sans:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono:      'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      --radius-card:    16px;
+      --radius-badge:   6px;
+      --radius-log:     10px;
+      --transition:     0.18s ease;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--page-bg);
+      color: var(--card-title);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Loading overlay ─────────────────────────────────────────────── */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--page-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 9999;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--divider);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--card-sub);
+      letter-spacing: 0.01em;
+    }
+
+    /* ── Error banner ────────────────────────────────────────────────── */
+    #error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 32px auto;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    #error-banner.visible {
+      display: block;
+    }
+
+    #error-banner h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #dc2626;
+      margin-bottom: 6px;
+    }
+
+    #error-banner p {
+      font-size: 13px;
+      color: #ef4444;
+    }
+
+    /* ── Page header ─────────────────────────────────────────────────── */
+    .page-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 36px 48px 32px;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .header-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .header-logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .header-product {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .header-title {
+      font-family: var(--font-sans);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--header-text);
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 13.5px;
+      color: #94a3b8;
+      margin-top: 6px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .version-badge {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    .renderer-count-badge {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* ── Main content ────────────────────────────────────────────────── */
+    .page-content {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 48px 64px;
+    }
+
+    /* ── Section ─────────────────────────────────────────────────────── */
+    .section {
+      margin-bottom: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .section-icon.pick-one  { background: #ede9fe; }
+    .section-icon.pick-many { background: #dcfce7; }
+    .section-icon.input     { background: #dbeafe; }
+
+    .section-title-group {
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--section-title);
+      letter-spacing: -0.3px;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--card-sub);
+      margin-top: 2px;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      padding: 3px 10px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ── Cards grid ──────────────────────────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .card-full {
+      grid-column: 1 / -1;
+    }
+
+    /* ── Renderer card ───────────────────────────────────────────────── */
+    .renderer-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: box-shadow var(--transition), transform var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .renderer-card:hover {
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .card-header {
+      padding: 18px 22px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--card-title);
+      line-height: 1.3;
+    }
+
+    .card-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-badge);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .card-tag-badge::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a78bfa;
+      flex-shrink: 0;
+    }
+
+    /* ── Renderer mount area ─────────────────────────────────────────── */
+    .card-body {
+      padding: 20px 22px;
+      flex: 1;
+      /* min-height: 0 ensures nested flex/grid children don't overflow */
+      min-height: 0;
+    }
+
+    .renderer-mount {
+      width: 100%;
+    }
+
+    /* Full-width cards (body map, car map) need more vertical breathing room */
+    .card-full .card-body {
+      padding: 24px 28px;
+    }
+
+    /* ── Value change log ────────────────────────────────────────────── */
+    .card-log-area {
+      border-top: 1px solid #f1f5f9;
+      padding: 12px 22px;
+      background: #fafbfc;
+    }
+
+    .card-log-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+    }
+
+    .card-log {
+      background: var(--log-bg);
+      border: 1px solid var(--log-border);
+      border-radius: var(--radius-log);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--log-text);
+      min-height: 40px;
+      max-height: 80px;
+      overflow-y: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .card-log:empty::before {
+      content: 'No value emitted yet...';
+      color: #334155;
+      font-style: italic;
+    }
+
+    .log-entry {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .log-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .log-ts {
+      color: #475569;
+    }
+
+    .log-field {
+      color: #67e8f9;
+    }
+
+    .log-value {
+      color: #86efac;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    .page-footer {
+      border-top: 1px solid var(--divider);
+      padding: 20px 48px;
+      text-align: center;
+    }
+
+    .page-footer p {
+      font-size: 12px;
+      color: var(--footer-text);
+    }
+
+    .page-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ── Reduced motion ──────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; border-top-color: var(--accent); }
+      .renderer-card { transition: none; }
+      #loading-overlay { transition: none; }
+    }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .page-header { padding: 28px 24px; }
+      .page-content { padding: 28px 20px 48px; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .card-full { grid-column: 1; }
+      .header-meta { display: none; }
+      .page-footer { padding: 16px 24px; }
+    }
+
+    @media (max-width: 600px) {
+      .header-title { font-size: 20px; }
+      .section-title { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Loading overlay ──────────────────────────────────────────── -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="loading-text">Loading renderer bundle...</p>
+  </div>
+
+  <!-- ── Error banner ─────────────────────────────────────────────── -->
+  <div id="error-banner" role="alert" aria-live="assertive">
+    <h3>Bundle failed to load</h3>
+    <p id="error-message">Could not load <code>dynamic-field-renderer.js</code>. Check that the file is being served from the same path as this page.</p>
+  </div>
+
+  <!-- ── Page header ──────────────────────────────────────────────── -->
+  <header class="page-header">
+    <div class="header-inner">
+      <div>
+        <div class="header-eyebrow">
+          <div class="header-logo-mark" aria-hidden="true">K</div>
+          <span class="header-product">Krista Platform</span>
+        </div>
+        <h1 class="header-title">Field Renderers — Component Showcase</h1>
+        <p class="header-subtitle">
+          Live instances of all 21 Angular Elements web components. Each card renders the actual custom element and logs emitted value changes.
+        </p>
+      </div>
+      <div class="header-meta" aria-label="Bundle info">
+        <span class="version-badge" id="version-display">v?.?.?</span>
+        <span class="renderer-count-badge" id="count-display">21 renderers across 3 categories</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main content ─────────────────────────────────────────────── -->
+  <main class="page-content" id="main-content">
+
+    <!-- ── Section 1: Pick-One ──────────────────────────────────── -->
+    <section class="section" aria-labelledby="section-pick-one">
+      <div class="section-header">
+        <div class="section-icon pick-one" aria-hidden="true">&#9679;</div>
+        <div class="section-title-group">
+          <h2 class="section-title" id="section-pick-one">Pick One Renderers</h2>
+          <p class="section-desc">Single-select field variants — one value emitted on each selection</p>
+        </div>
+        <span class="section-count">4 renderers</span>
+      </div>
+
+      <div class="cards-grid" id="grid-pick-one"></div>
+    </section>
+
+    <!-- ── Section 2: Pick-Many ─────────────────────────────────── -->
+    <section class="section" aria-labelledby="section-pick-many">
+      <div class="section-header">
+        <div class="section-icon pick-many" aria-hidden="true">&#10003;</div>
+        <div class="section-title-group">
+          <h2 class="section-title" id="section-pick-many">Pick Many Renderers</h2>
+          <p class="section-desc">Multi-select field variants — an array of values emitted on each change</p>
+        </div>
+        <span class="section-count">7 renderers</span>
+      </div>
+
+      <div class="cards-grid" id="grid-pick-many"></div>
+    </section>
+
+    <!-- ── Section 3: Input Fields ──────────────────────────────── -->
+    <section class="section" aria-labelledby="section-input">
+      <div class="section-header">
+        <div class="section-icon input" aria-hidden="true">&#9998;</div>
+        <div class="section-title-group">
+          <h2 class="section-title" id="section-input">Input Field Renderers</h2>
+          <p class="section-desc">Free-form input variants — text, numbers, dates, and structured formats</p>
+        </div>
+        <span class="section-count">6 renderers</span>
+      </div>
+
+      <div class="cards-grid" id="grid-input"></div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────────────── -->
+  <footer class="page-footer">
+    <p>Krista Global Catalog &mdash; Field Renderer Showcase &mdash; Angular Elements bundle served via JAX-RS</p>
+  </footer>
+
+  <!-- ── Bundle & initialisation ──────────────────────────────────── -->
+  <script>
+    // ── Renderer definitions ──────────────────────────────────────────
+    //
+    // Each entry maps to one custom element. The `full` flag forces the card
+    // to span both grid columns (appropriate for large visual renderers like
+    // body / car maps where the component is inherently wide).
+
+    var PICK_ONE_OPTIONS = ['Apple', 'Banana', 'Cherry', 'Grape', 'Orange'];
+
+    var PICK_MANY_OPTIONS = ['Music', 'Sports', 'Travel', 'Cooking', 'Reading', 'Gaming'];
+
+    var BODY_OPTIONS = [
+      'Head', 'Neck',
+      'Left Shoulder', 'Right Shoulder',
+      'Chest', 'Abdomen',
+      'Upper Back', 'Lower Back',
+      'Left Upper Arm', 'Right Upper Arm',
+      'Left Hand', 'Right Hand',
+      'Left Upper Leg', 'Right Upper Leg',
+      'Left Foot', 'Right Foot'
+    ];
+
+    var CAR_OPTIONS = [
+      'Front Bumper', 'Hood', 'Windshield',
+      'Left Headlight', 'Right Headlight', 'Grille',
+      'Rear Bumper', 'Trunk',
+      'Left Front Door', 'Right Front Door',
+      'Left Rear Door', 'Right Rear Door',
+      'Left Front Wheel', 'Right Front Wheel',
+      'Left Rear Wheel', 'Right Rear Wheel',
+      'Roof'
+    ];
+
+    var RENDERERS = {
+      'pick-one': [
+        {
+          tagName: 'pick-one-renderer',
+          label: 'Color Swatches',
+          field: {
+            fieldId: 'demo-pick-one-swatches',
+            label: 'Choose a fruit',
+            attrs: { options: PICK_ONE_OPTIONS }
+          }
+        },
+        {
+          tagName: 'pick-one-radio-renderer',
+          label: 'Radio Cards',
+          field: {
+            fieldId: 'demo-pick-one-radio',
+            label: 'Choose a fruit',
+            attrs: { options: PICK_ONE_OPTIONS }
+          }
+        },
+        {
+          tagName: 'pick-one-dropdown-renderer',
+          label: 'Dropdown Select',
+          field: {
+            fieldId: 'demo-pick-one-dropdown',
+            label: 'Choose a fruit',
+            attrs: { options: PICK_ONE_OPTIONS }
+          }
+        },
+        {
+          tagName: 'pick-one-icon-renderer',
+          label: 'Icon Cards',
+          field: {
+            fieldId: 'demo-pick-one-icon',
+            label: 'Choose a fruit',
+            attrs: { options: PICK_ONE_OPTIONS }
+          }
+        }
+      ],
+      'pick-many': [
+        {
+          tagName: 'pick-many-renderer',
+          label: 'Emoji Grid',
+          field: {
+            fieldId: 'demo-pick-many-emoji',
+            label: 'Select your hobbies',
+            attrs: { options: PICK_MANY_OPTIONS, minSelection: 1, maxSelection: 4 }
+          }
+        },
+        {
+          tagName: 'pick-many-chip-renderer',
+          label: 'Chip Toggles',
+          field: {
+            fieldId: 'demo-pick-many-chip',
+            label: 'Select your hobbies',
+            attrs: { options: PICK_MANY_OPTIONS, minSelection: 1, maxSelection: 4 }
+          }
+        },
+        {
+          tagName: 'pick-many-toggle-renderer',
+          label: 'Toggle Switches',
+          field: {
+            fieldId: 'demo-pick-many-toggle',
+            label: 'Select your hobbies',
+            attrs: { options: PICK_MANY_OPTIONS, minSelection: 1, maxSelection: 4 }
+          }
+        },
+        {
+          tagName: 'pick-many-icon-renderer',
+          label: 'Icon Tiles',
+          field: {
+            fieldId: 'demo-pick-many-icon',
+            label: 'Select your hobbies',
+            attrs: { options: PICK_MANY_OPTIONS, minSelection: 1, maxSelection: 4 }
+          }
+        },
+        {
+          tagName: 'pick-many-body-renderer',
+          label: 'Body Map',
+          full: true,
+          field: {
+            fieldId: 'demo-body-map',
+            label: 'Select affected body areas',
+            attrs: { options: BODY_OPTIONS }
+          }
+        },
+        {
+          tagName: 'pick-many-body-image-renderer',
+          label: 'Body Image Map',
+          full: true,
+          field: {
+            fieldId: 'demo-body-image',
+            label: 'Select affected body areas',
+            attrs: { options: BODY_OPTIONS }
+          }
+        },
+        {
+          tagName: 'pick-many-car-image-renderer',
+          label: 'Car Image Map',
+          full: true,
+          field: {
+            fieldId: 'demo-car-image',
+            label: 'Select damaged areas',
+            attrs: { options: CAR_OPTIONS }
+          }
+        }
+      ],
+      'input': [
+        {
+          tagName: 'text-renderer',
+          label: 'Text Input',
+          field: {
+            fieldId: 'demo-text',
+            label: 'Full Name',
+            required: true,
+            attrs: { placeholder: 'Enter your full name', maxLength: 100 }
+          }
+        },
+        {
+          tagName: 'number-renderer',
+          label: 'Number Input',
+          field: {
+            fieldId: 'demo-number',
+            label: 'Quantity',
+            attrs: { placeholder: '0', min: 0, max: 999, step: 1 }
+          }
+        },
+        {
+          tagName: 'paragraph-renderer',
+          label: 'Paragraph',
+          field: {
+            fieldId: 'demo-paragraph',
+            label: 'Additional Notes',
+            attrs: { placeholder: 'Write your notes here...', maxLength: 500, rows: 4 }
+          }
+        },
+        {
+          tagName: 'email-renderer',
+          label: 'Email Input',
+          field: {
+            fieldId: 'demo-email',
+            label: 'Email Address',
+            required: true,
+            attrs: { placeholder: 'you@example.com' }
+          }
+        },
+        {
+          tagName: 'phone-renderer',
+          label: 'Phone Input',
+          field: {
+            fieldId: 'demo-phone',
+            label: 'Phone Number',
+            attrs: { placeholder: '+1 (555) 123-4567' }
+          }
+        },
+        {
+          tagName: 'date-renderer',
+          label: 'Date Picker',
+          field: {
+            fieldId: 'demo-date',
+            label: 'Appointment Date',
+            attrs: {}
+          }
+        }
+      ]
+    };
+
+    // ── Card builder ──────────────────────────────────────────────────
+    //
+    // Builds the card DOM, mounts the custom element, and wires the
+    // field-value-change listener to update the per-card log.
+    // The event bubbles through Shadow DOM (composed: true in BaseRenderer)
+    // so we can catch it on the card wrapper element.
+
+    function buildCard(def) {
+      var card = document.createElement('div');
+      card.className = 'renderer-card' + (def.full ? ' card-full' : '');
+      card.setAttribute('role', 'region');
+      card.setAttribute('aria-label', def.label + ' renderer demo');
+
+      // Card header
+      var header = document.createElement('div');
+      header.className = 'card-header';
+
+      var titleEl = document.createElement('h3');
+      titleEl.className = 'card-title';
+      titleEl.textContent = def.label;
+
+      var badge = document.createElement('span');
+      badge.className = 'card-tag-badge';
+      badge.setAttribute('title', 'Custom element tag name');
+      badge.textContent = '<' + def.tagName + '>';
+
+      header.appendChild(titleEl);
+      header.appendChild(badge);
+      card.appendChild(header);
+
+      // Card body — renderer mount point
+      var body = document.createElement('div');
+      body.className = 'card-body';
+
+      var mount = document.createElement('div');
+      mount.className = 'renderer-mount';
+
+      var rendererEl = document.createElement(def.tagName);
+      rendererEl.field = def.field;
+
+      mount.appendChild(rendererEl);
+      body.appendChild(mount);
+      card.appendChild(body);
+
+      // Value log area
+      var logArea = document.createElement('div');
+      logArea.className = 'card-log-area';
+
+      var logLabel = document.createElement('div');
+      logLabel.className = 'card-log-label';
+      logLabel.textContent = 'Last emitted value';
+
+      var logPre = document.createElement('pre');
+      logPre.className = 'card-log';
+      logPre.setAttribute('aria-live', 'polite');
+      logPre.setAttribute('aria-label', 'Value change log for ' + def.label);
+
+      logArea.appendChild(logLabel);
+      logArea.appendChild(logPre);
+      card.appendChild(logArea);
+
+      // Listen for value changes bubbling up from inside Shadow DOM.
+      // BaseRenderer uses { bubbles: true, composed: true } so events
+      // cross the shadow boundary and reach this wrapper.
+      card.addEventListener('field-value-change', function(e) {
+        var detail = e.detail;
+        var ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        var valueStr = JSON.stringify(detail.value);
+
+        // Keep at most 5 log lines to avoid overflow crowding the card
+        var lines = logPre.querySelectorAll('.log-entry');
+        if (lines.length >= 5) {
+          logPre.removeChild(lines[0]);
+        }
+
+        var entry = document.createElement('span');
+        entry.className = 'log-entry';
+        entry.innerHTML =
+          '<span class="log-ts">[' + ts + ']</span> ' +
+          '<span class="log-field">' + escapeHtml(detail.fieldId) + '</span>' +
+          ' &rarr; ' +
+          '<span class="log-value">' + escapeHtml(valueStr) + '</span>';
+
+        logPre.appendChild(entry);
+        logPre.scrollTop = logPre.scrollHeight;
+      });
+
+      return card;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Populate grids ────────────────────────────────────────────────
+    function populateGrids() {
+      var api = window.__DYNAMIC_FIELD_RENDERERS__;
+
+      // Update header version badge from the manifest
+      if (api && api.version) {
+        document.getElementById('version-display').textContent = 'v' + api.version;
+      }
+
+      var sections = [
+        { key: 'pick-one',  gridId: 'grid-pick-one'  },
+        { key: 'pick-many', gridId: 'grid-pick-many'  },
+        { key: 'input',     gridId: 'grid-input'      }
+      ];
+
+      sections.forEach(function(section) {
+        var grid = document.getElementById(section.gridId);
+        var defs = RENDERERS[section.key];
+        defs.forEach(function(def) {
+          grid.appendChild(buildCard(def));
+        });
+      });
+    }
+
+    // ── Bundle loading ────────────────────────────────────────────────
+    //
+    // The bundle is loaded dynamically so we can detect load/error events.
+    // Once the script executes, Angular Elements registers all custom elements
+    // and sets window.__DYNAMIC_FIELD_RENDERERS__. We then wait for all
+    // custom elements to be defined before building the cards — this ensures
+    // the Angular injector is ready and elements upgrade immediately on insertion.
+
+    function hideLoading() {
+      document.getElementById('loading-overlay').classList.add('hidden');
+    }
+
+    function showError(msg) {
+      hideLoading();
+      var banner = document.getElementById('error-banner');
+      if (msg) document.getElementById('error-message').textContent = msg;
+      banner.classList.add('visible');
+    }
+
+    function waitForAllElements(tagNames, callback) {
+      // customElements.whenDefined returns a promise for each tag.
+      // We race with a 10-second timeout to avoid hanging forever.
+      var promises = tagNames.map(function(tag) {
+        return customElements.whenDefined(tag);
+      });
+
+      var timeout = new Promise(function(_, reject) {
+        setTimeout(function() { reject(new Error('Timeout waiting for custom elements')); }, 10000);
+      });
+
+      Promise.race([Promise.all(promises), timeout])
+        .then(callback)
+        .catch(function(err) {
+          showError('Custom elements did not register in time. ' + (err && err.message ? err.message : ''));
+        });
+    }
+
+    function loadBundle() {
+      var allTags = Object.values(RENDERERS).reduce(function(acc, defs) {
+        return acc.concat(defs.map(function(d) { return d.tagName; }));
+      }, []);
+
+      var script = document.createElement('script');
+      script.src = './dynamic-field-renderer.js';
+      script.defer = true;
+
+      script.onload = function() {
+        // The Angular Elements bundle is async (createApplication returns a
+        // promise), so window.__DYNAMIC_FIELD_RENDERERS__ may not be set yet
+        // even though the script has finished parsing. We wait for the
+        // custom element definitions which are the definitive signal that
+        // the async bootstrap completed.
+        waitForAllElements(allTags, function() {
+          hideLoading();
+          populateGrids();
+        });
+      };
+
+      script.onerror = function() {
+        showError(
+          'Could not load dynamic-field-renderer.js. ' +
+          'Ensure the bundle is built and served at the same URL path as this showcase page.'
+        );
+      };
+
+      document.head.appendChild(script);
+    }
+
+    // Kick off loading after the DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadBundle);
+    } else {
+      loadBundle();
+    }
+  </script>
+</body>
+</html>

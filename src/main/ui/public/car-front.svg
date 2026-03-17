@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <!-- Background -->
+  <rect width="600" height="500" fill="#F0F4F8"/>
+
+  <!-- Shadow under car -->
+  <ellipse cx="300" cy="430" rx="210" ry="22" fill="#C5D5E4" opacity="0.55"/>
+
+  <!-- Front bumper -->
+  <rect x="110" y="370" width="380" height="52" rx="14" fill="#3D5A80"/>
+
+  <!-- Lower body / bumper cover -->
+  <rect x="125" y="340" width="350" height="42" rx="8" fill="#7BA3C8"/>
+
+  <!-- Main body -->
+  <rect x="90" y="210" width="420" height="160" rx="22" fill="#93B5D6"/>
+
+  <!-- Hood top surface -->
+  <path d="M 130 210 Q 300 195 470 210" stroke="#7BA3C8" stroke-width="2" fill="none"/>
+
+  <!-- Windshield -->
+  <path d="M 175 210 L 205 100 L 395 100 L 425 210 Z" fill="#5A8CB8" opacity="0.82"/>
+  <!-- Windshield glare highlight -->
+  <path d="M 215 120 L 230 200 L 250 200 L 240 120 Z" fill="white" opacity="0.15"/>
+
+  <!-- Roof above windshield -->
+  <rect x="200" y="82" width="200" height="22" rx="10" fill="#3D5A80"/>
+
+  <!-- Hood surface detail line -->
+  <path d="M 155 240 Q 300 228 445 240" stroke="#7BA3C8" stroke-width="1.5" fill="none" opacity="0.7"/>
+
+  <!-- Left headlight assembly -->
+  <rect x="108" y="295" width="90" height="42" rx="10" fill="#B8D4EA"/>
+  <rect x="112" y="299" width="82" height="34" rx="8" fill="#D6E8F5"/>
+  <!-- Headlight inner lens -->
+  <circle cx="155" cy="316" r="13" fill="#F0F9FF" opacity="0.9"/>
+  <circle cx="155" cy="316" r="8" fill="#B8D4EA"/>
+  <!-- DRL strip -->
+  <rect x="114" y="328" width="78" height="6" rx="3" fill="#E8F4FF" opacity="0.9"/>
+
+  <!-- Right headlight assembly -->
+  <rect x="402" y="295" width="90" height="42" rx="10" fill="#B8D4EA"/>
+  <rect x="406" y="299" width="82" height="34" rx="8" fill="#D6E8F5"/>
+  <!-- Headlight inner lens -->
+  <circle cx="445" cy="316" r="13" fill="#F0F9FF" opacity="0.9"/>
+  <circle cx="445" cy="316" r="8" fill="#B8D4EA"/>
+  <!-- DRL strip -->
+  <rect x="408" y="328" width="78" height="6" rx="3" fill="#E8F4FF" opacity="0.9"/>
+
+  <!-- Grille area -->
+  <rect x="195" y="300" width="210" height="58" rx="10" fill="#2D3748"/>
+  <!-- Grille horizontal slats -->
+  <rect x="200" y="308" width="200" height="7" rx="3" fill="#3D5A80" opacity="0.8"/>
+  <rect x="200" y="320" width="200" height="7" rx="3" fill="#3D5A80" opacity="0.8"/>
+  <rect x="200" y="332" width="200" height="7" rx="3" fill="#3D5A80" opacity="0.8"/>
+  <rect x="200" y="344" width="200" height="7" rx="3" fill="#3D5A80" opacity="0.8"/>
+  <!-- Central badge area -->
+  <rect x="282" y="354" width="36" height="14" rx="4" fill="#5A8CB8"/>
+
+  <!-- Left fog light -->
+  <rect x="130" y="350" width="52" height="18" rx="5" fill="#D6E8F5" opacity="0.85"/>
+
+  <!-- Right fog light -->
+  <rect x="418" y="350" width="52" height="18" rx="5" fill="#D6E8F5" opacity="0.85"/>
+
+  <!-- Left wheel arch -->
+  <path d="M 90 370 Q 90 440 165 440 Q 240 440 240 370" fill="#3D5A80"/>
+  <!-- Left wheel -->
+  <circle cx="165" cy="430" r="52" fill="#2D3748"/>
+  <circle cx="165" cy="430" r="38" fill="#3D4A5C"/>
+  <circle cx="165" cy="430" r="22" fill="#2D3748"/>
+  <!-- Wheel hub detail -->
+  <circle cx="165" cy="430" r="10" fill="#93B5D6"/>
+  <line x1="165" y1="408" x2="165" y2="452" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="143" y1="430" x2="187" y2="430" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="149" y1="411" x2="181" y2="449" stroke="#93B5D6" stroke-width="2"/>
+  <line x1="149" y1="449" x2="181" y2="411" stroke="#93B5D6" stroke-width="2"/>
+
+  <!-- Right wheel arch -->
+  <path d="M 510 370 Q 510 440 435 440 Q 360 440 360 370" fill="#3D5A80"/>
+  <!-- Right wheel -->
+  <circle cx="435" cy="430" r="52" fill="#2D3748"/>
+  <circle cx="435" cy="430" r="38" fill="#3D4A5C"/>
+  <circle cx="435" cy="430" r="22" fill="#2D3748"/>
+  <!-- Wheel hub detail -->
+  <circle cx="435" cy="430" r="10" fill="#93B5D6"/>
+  <line x1="435" y1="408" x2="435" y2="452" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="413" y1="430" x2="457" y2="430" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="419" y1="411" x2="451" y2="449" stroke="#93B5D6" stroke-width="2"/>
+  <line x1="419" y1="449" x2="451" y2="411" stroke="#93B5D6" stroke-width="2"/>
+
+  <!-- Body lower accent line -->
+  <line x1="100" y1="365" x2="500" y2="365" stroke="#3D5A80" stroke-width="2.5"/>
+
+  <!-- Hood center crease -->
+  <path d="M 300 210 L 300 280" stroke="#7BA3C8" stroke-width="1.5" fill="none" opacity="0.5"/>
+
+  <!-- Windshield wiper park area -->
+  <line x1="230" y1="206" x2="370" y2="206" stroke="#3D5A80" stroke-width="2" opacity="0.6"/>
+</svg>

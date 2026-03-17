@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <!-- Background -->
+  <rect width="800" height="450" fill="#F0F4F8"/>
+
+  <!-- Shadow under car -->
+  <ellipse cx="400" cy="388" rx="310" ry="18" fill="#C5D5E4" opacity="0.55"/>
+
+  <!-- Rocker panel (underside) -->
+  <rect x="110" y="310" width="580" height="22" rx="6" fill="#3D5A80"/>
+
+  <!-- Main body — mirrored from left view (hood right, trunk left) -->
+  <path d="
+    M 695 320
+    L 695 255
+    Q 695 245 685 242
+    L 625 235
+    L 600 170
+    Q 595 155 580 148
+    L 510 128
+    Q 490 122 460 118
+    L 320 115
+    Q 290 115 275 122
+    L 230 138
+    Q 210 145 202 158
+    L 182 210
+    L 120 218
+    Q 105 220 102 232
+    L 102 280
+    Q 102 295 112 300
+    L 135 310
+    L 280 315
+    L 520 315
+    L 655 315
+    L 685 315
+    Q 695 313 695 305
+    Z
+  " fill="#93B5D6"/>
+
+  <!-- Hood surface (right side, mirrored) -->
+  <path d="
+    M 685 242
+    L 625 235
+    L 600 170
+    Q 595 155 580 148
+    L 510 128
+    L 510 175
+    L 580 195
+    L 605 240
+    Z
+  " fill="#7BA3C8" opacity="0.5"/>
+
+  <!-- Hood crease / character line (mirrored) -->
+  <path d="M 680 245 Q 600 225 510 195 Q 450 182 320 175 Q 230 170 185 185" stroke="#6A9DC0" stroke-width="2" fill="none" opacity="0.7"/>
+
+  <!-- Windshield (mirrored) -->
+  <path d="M 508 128 Q 488 118 460 116 L 320 113 Q 295 113 278 122 L 230 138 Q 210 144 204 157 L 188 210 L 508 210 Z" fill="#5A8CB8" opacity="0.85"/>
+  <!-- Windshield A-pillar frame -->
+  <path d="M 508 128 L 188 210" stroke="#3D5A80" stroke-width="5"/>
+  <!-- Windshield glare -->
+  <path d="M 420 130 L 350 205 L 320 205 L 380 130 Z" fill="white" opacity="0.12"/>
+
+  <!-- Rear windshield (mirrored, trunk on left) -->
+  <path d="M 700 210 L 682 155 Q 678 142 665 135 L 625 120 L 610 128 L 635 210 Z" fill="#5A8CB8" opacity="0.82"/>
+  <!-- Rear windshield C-pillar -->
+  <line x1="680" y1="152" x2="634" y2="210" stroke="#3D5A80" stroke-width="5"/>
+  <!-- Rear windshield glare -->
+  <path d="M 672 162 L 652 205 L 640 205 L 658 162 Z" fill="white" opacity="0.1"/>
+
+  <!-- Roof -->
+  <rect x="206" y="108" width="432" height="25" rx="12" fill="#3D5A80"/>
+
+  <!-- Door lines / body seams (mirrored) -->
+  <!-- Front door line (near hood, right side) -->
+  <line x1="425" y1="135" x2="425" y2="312" stroke="#3D5A80" stroke-width="2.5" opacity="0.8"/>
+  <!-- Rear door line -->
+  <line x1="260" y1="145" x2="260" y2="312" stroke="#3D5A80" stroke-width="2.5" opacity="0.8"/>
+
+  <!-- Front door handle (mirrored) -->
+  <rect x="440" y="240" width="42" height="12" rx="6" fill="#3D5A80"/>
+  <rect x="442" y="242" width="38" height="8" rx="4" fill="#7BA3C8" opacity="0.6"/>
+
+  <!-- Rear door handle (mirrored) -->
+  <rect x="290" y="240" width="42" height="12" rx="6" fill="#3D5A80"/>
+  <rect x="292" y="242" width="38" height="8" rx="4" fill="#7BA3C8" opacity="0.6"/>
+
+  <!-- Side mirror (mirrored to left side near hood) -->
+  <path d="M 193 188 L 165 178 L 160 195 L 185 200 Z" fill="#3D5A80"/>
+  <rect x="152" y="178" width="18" height="22" rx="4" fill="#7BA3C8"/>
+
+  <!-- Front headlight (mirrored to right — now on left side) -->
+  <rect x="100" y="228" width="28" height="44" rx="6" fill="#D6E8F5"/>
+  <rect x="103" y="231" width="22" height="20" rx="4" fill="#EAF4FF" opacity="0.9"/>
+  <rect x="103" y="253" width="22" height="8" rx="3" fill="#D6E8F5" opacity="0.8"/>
+
+  <!-- Front bumper (mirrored to left) -->
+  <rect x="95" y="268" width="25" height="42" rx="6" fill="#3D5A80"/>
+
+  <!-- Rear tail light (mirrored to right side) -->
+  <rect x="678" y="228" width="24" height="44" rx="6" fill="#E74C3C" opacity="0.8"/>
+  <rect x="682" y="231" width="18" height="18" rx="4" fill="#FF6B6B" opacity="0.9"/>
+  <rect x="682" y="252" width="18" height="8" rx="3" fill="#FF9999" opacity="0.7"/>
+
+  <!-- Rear bumper (mirrored to right) -->
+  <rect x="683" y="268" width="22" height="42" rx="6" fill="#3D5A80"/>
+
+  <!-- Rocker panel accent line -->
+  <line x1="110" y1="310" x2="690" y2="310" stroke="#2D4F6E" stroke-width="2"/>
+
+  <!-- Front wheel arch (mirrored: front is now on left) -->
+  <path d="M 260 318 Q 260 400 180 400 Q 100 400 100 318" fill="#3D5A80"/>
+  <!-- Front wheel -->
+  <circle cx="180" cy="390" r="58" fill="#2D3748"/>
+  <circle cx="180" cy="390" r="44" fill="#3D4A5C"/>
+  <circle cx="180" cy="390" r="26" fill="#2D3748"/>
+  <circle cx="180" cy="390" r="12" fill="#93B5D6"/>
+  <!-- Spoke details -->
+  <line x1="180" y1="364" x2="180" y2="416" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="154" y1="390" x2="206" y2="390" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="161" y1="367" x2="199" y2="413" stroke="#93B5D6" stroke-width="2"/>
+  <line x1="161" y1="413" x2="199" y2="367" stroke="#93B5D6" stroke-width="2"/>
+
+  <!-- Rear wheel arch (mirrored: rear is now on right) -->
+  <path d="M 702 318 Q 702 400 622 400 Q 542 400 542 318" fill="#3D5A80"/>
+  <!-- Rear wheel -->
+  <circle cx="622" cy="390" r="58" fill="#2D3748"/>
+  <circle cx="622" cy="390" r="44" fill="#3D4A5C"/>
+  <circle cx="622" cy="390" r="26" fill="#2D3748"/>
+  <circle cx="622" cy="390" r="12" fill="#93B5D6"/>
+  <!-- Spoke details -->
+  <line x1="622" y1="364" x2="622" y2="416" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="596" y1="390" x2="648" y2="390" stroke="#93B5D6" stroke-width="3"/>
+  <line x1="603" y1="367" x2="641" y2="413" stroke="#93B5D6" stroke-width="2"/>
+  <line x1="603" y1="413" x2="641" y2="367" stroke="#93B5D6" stroke-width="2"/>
+
+  <!-- Ground line -->
+  <line x1="80" y1="408" x2="720" y2="408" stroke="#C5D5E4" stroke-width="2" opacity="0.7"/>
+</svg>

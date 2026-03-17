@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <!-- Background -->
+  <rect width="800" height="400" fill="#F0F4F8"/>
+
+  <!-- Subtle drop shadow around the car -->
+  <ellipse cx="400" cy="205" rx="235" ry="168" fill="#B8CCE0" opacity="0.35"/>
+
+  <!-- Main car body outline — top-down sedan shape -->
+  <!-- Outer body shell -->
+  <path d="
+    M 400 38
+    Q 440 36 470 44
+    L 540 62
+    Q 575 72 595 90
+    L 618 118
+    Q 630 135 632 158
+    L 634 250
+    Q 634 275 622 292
+    L 600 318
+    Q 580 336 550 346
+    L 490 360
+    Q 450 368 400 370
+    Q 350 368 310 360
+    L 250 346
+    Q 220 336 200 318
+    L 178 292
+    Q 166 275 166 250
+    L 168 158
+    Q 170 135 182 118
+    L 205 90
+    Q 225 72 260 62
+    L 330 44
+    Q 360 36 400 38
+    Z
+  " fill="#93B5D6"/>
+
+  <!-- Hood area (top / front of car — shown at top of SVG) -->
+  <path d="
+    M 400 38
+    Q 440 36 470 44
+    L 540 62
+    Q 575 72 595 90
+    L 618 118
+    Q 630 135 632 158
+    L 632 168
+    Q 580 155 530 150
+    L 400 146
+    L 270 150
+    Q 220 155 168 168
+    L 168 158
+    Q 170 135 182 118
+    L 205 90
+    Q 225 72 260 62
+    L 330 44
+    Q 360 36 400 38
+    Z
+  " fill="#7BA3C8" opacity="0.65"/>
+
+  <!-- Hood center crease lines -->
+  <path d="M 400 42 L 400 145" stroke="#6A9DC0" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M 368 48 Q 360 90 355 145" stroke="#6A9DC0" stroke-width="1" fill="none" opacity="0.3"/>
+  <path d="M 432 48 Q 440 90 445 145" stroke="#6A9DC0" stroke-width="1" fill="none" opacity="0.3"/>
+
+  <!-- Trunk area (bottom of car) -->
+  <path d="
+    M 400 370
+    Q 350 368 310 360
+    L 250 346
+    Q 220 336 200 318
+    L 178 292
+    Q 166 275 166 250
+    L 168 242
+    Q 220 252 270 256
+    L 400 260
+    L 530 256
+    Q 580 252 632 242
+    L 634 250
+    Q 634 275 622 292
+    L 600 318
+    Q 580 336 550 346
+    L 490 360
+    Q 450 368 400 370
+    Z
+  " fill="#7BA3C8" opacity="0.55"/>
+
+  <!-- Trunk lid crease -->
+  <path d="M 400 366 L 400 260" stroke="#6A9DC0" stroke-width="2" fill="none" opacity="0.5"/>
+
+  <!-- Windshield (front, near top) -->
+  <path d="
+    M 340 148
+    Q 370 142 400 142
+    Q 430 142 460 148
+    L 525 162
+    Q 555 168 565 178
+    L 566 198
+    Q 530 192 490 188
+    L 400 186
+    L 310 188
+    Q 270 192 234 198
+    L 235 178
+    Q 245 168 275 162
+    Z
+  " fill="#5A8CB8" opacity="0.85"/>
+  <!-- Windshield glare -->
+  <path d="M 390 148 L 370 185 L 400 185 L 420 185 L 408 148 Z" fill="white" opacity="0.15"/>
+  <!-- Windshield wiper lines -->
+  <line x1="330" y1="198" x2="398" y2="150" stroke="#3D5A80" stroke-width="1.5" opacity="0.4"/>
+  <line x1="368" y1="198" x2="436" y2="150" stroke="#3D5A80" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- Rear windshield (near bottom) -->
+  <path d="
+    M 340 258
+    Q 370 262 400 262
+    Q 430 262 460 258
+    L 525 246
+    Q 553 240 563 230
+    L 563 212
+    Q 530 218 490 222
+    L 400 224
+    L 310 222
+    Q 270 218 237 212
+    L 237 230
+    Q 247 240 275 246
+    Z
+  " fill="#5A8CB8" opacity="0.82"/>
+  <!-- Rear windshield glare -->
+  <path d="M 392 258 L 372 225 L 400 222 L 428 225 L 408 258 Z" fill="white" opacity="0.1"/>
+
+  <!-- Roof panel (center) -->
+  <rect x="234" y="198" width="332" height="14" rx="6" fill="#3D5A80" opacity="0.3"/>
+  <rect x="237" y="222" width="326" height="14" rx="6" fill="#3D5A80" opacity="0.3"/>
+
+  <!-- Roof surface (lighter to suggest convex roof) -->
+  <ellipse cx="400" cy="205" rx="155" ry="18" fill="#A8C5DC" opacity="0.4"/>
+
+  <!-- Sunroof outline -->
+  <rect x="330" y="192" width="140" height="54" rx="12" fill="none" stroke="#3D5A80" stroke-width="2.5" opacity="0.7"/>
+  <!-- Sunroof inner tint -->
+  <rect x="334" y="196" width="132" height="46" rx="10" fill="#4A7BAA" opacity="0.25"/>
+  <!-- Sunroof seal line -->
+  <rect x="398" y="192" width="4" height="54" rx="2" fill="#3D5A80" opacity="0.3"/>
+
+  <!-- A-pillar outlines (front corners of cabin) -->
+  <line x1="235" y1="198" x2="270" y2="162" stroke="#3D5A80" stroke-width="4" opacity="0.7"/>
+  <line x1="565" y1="198" x2="530" y2="162" stroke="#3D5A80" stroke-width="4" opacity="0.7"/>
+
+  <!-- C-pillar outlines (rear corners of cabin) -->
+  <line x1="237" y1="236" x2="250" y2="258" stroke="#3D5A80" stroke-width="4" opacity="0.7"/>
+  <line x1="563" y1="236" x2="550" y2="258" stroke="#3D5A80" stroke-width="4" opacity="0.7"/>
+
+  <!-- Door lines visible from top -->
+  <!-- Left side door seam (front) -->
+  <line x1="237" y1="210" x2="237" y2="228" stroke="#3D5A80" stroke-width="2" opacity="0.5"/>
+  <!-- Right side door seam (front) -->
+  <line x1="563" y1="210" x2="563" y2="228" stroke="#3D5A80" stroke-width="2" opacity="0.5"/>
+
+  <!-- Side mirrors (protruding from each side) -->
+  <!-- Left mirror -->
+  <path d="M 170 175 L 158 172 L 154 185 L 166 188 Z" fill="#3D5A80"/>
+  <rect x="144" y="172" width="16" height="17" rx="4" fill="#7BA3C8" stroke="#3D5A80" stroke-width="1.5"/>
+
+  <!-- Right mirror -->
+  <path d="M 630 175 L 642 172 L 646 185 L 634 188 Z" fill="#3D5A80"/>
+  <rect x="640" y="172" width="16" height="17" rx="4" fill="#7BA3C8" stroke="#3D5A80" stroke-width="1.5"/>
+
+  <!-- Front headlights (top corners of hood area) -->
+  <!-- Left headlight -->
+  <path d="M 176 132 Q 178 120 194 115 L 220 112 L 220 130 L 200 133 Q 185 135 176 132 Z" fill="#D6E8F5" opacity="0.9"/>
+  <!-- Right headlight -->
+  <path d="M 624 132 Q 622 120 606 115 L 580 112 L 580 130 L 600 133 Q 615 135 624 132 Z" fill="#D6E8F5" opacity="0.9"/>
+
+  <!-- Rear tail lights (bottom corners of trunk area) -->
+  <!-- Left tail light -->
+  <path d="M 176 288 Q 178 300 196 306 L 222 310 L 222 294 L 202 290 Q 186 288 176 288 Z" fill="#E74C3C" opacity="0.7"/>
+  <!-- Right tail light -->
+  <path d="M 624 288 Q 622 300 604 306 L 578 310 L 578 294 L 598 290 Q 614 288 624 288 Z" fill="#E74C3C" opacity="0.7"/>
+
+  <!-- Wheels (four visible from top) -->
+  <!-- Front-left wheel -->
+  <ellipse cx="188" cy="164" rx="16" ry="26" fill="#2D3748"/>
+  <ellipse cx="188" cy="164" rx="10" ry="18" fill="#3D4A5C"/>
+  <ellipse cx="188" cy="164" rx="5" ry="9" fill="#93B5D6"/>
+
+  <!-- Front-right wheel -->
+  <ellipse cx="612" cy="164" rx="16" ry="26" fill="#2D3748"/>
+  <ellipse cx="612" cy="164" rx="10" ry="18" fill="#3D4A5C"/>
+  <ellipse cx="612" cy="164" rx="5" ry="9" fill="#93B5D6"/>
+
+  <!-- Rear-left wheel -->
+  <ellipse cx="188" cy="248" rx="16" ry="26" fill="#2D3748"/>
+  <ellipse cx="188" cy="248" rx="10" ry="18" fill="#3D4A5C"/>
+  <ellipse cx="188" cy="248" rx="5" ry="9" fill="#93B5D6"/>
+
+  <!-- Rear-right wheel -->
+  <ellipse cx="612" cy="248" rx="16" ry="26" fill="#2D3748"/>
+  <ellipse cx="612" cy="248" rx="10" ry="18" fill="#3D4A5C"/>
+  <ellipse cx="612" cy="248" rx="5" ry="9" fill="#93B5D6"/>
+
+  <!-- Body character line — subtle belt line from top view -->
+  <path d="M 172 200 Q 400 196 628 200" stroke="#6A9DC0" stroke-width="1.5" fill="none" opacity="0.4"/>
+  <path d="M 172 212 Q 400 216 628 212" stroke="#6A9DC0" stroke-width="1.5" fill="none" opacity="0.4"/>
+</svg>
