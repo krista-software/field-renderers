@@ -245,6 +245,8 @@ import { RegionManager } from './region-manager';
     `
       :host {
         display: block;
+        width: 100%;
+        height: 100%;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
           Helvetica, Arial, sans-serif;
       }
@@ -254,8 +256,10 @@ import { RegionManager } from './region-manager';
         flex-direction: column;
         gap: 12px;
         padding: 12px;
-        max-width: 700px;
-        margin: 0 auto;
+        height: 100%;
+        box-sizing: border-box;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
       }
 
       /* ── Upload zone ────────────────────────────────────────────── */
@@ -365,32 +369,36 @@ import { RegionManager } from './region-manager';
       }
 
       .action-btn {
-        padding: 7px 16px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
+        height: 32px;
+        min-width: 80px;
+        padding: 0 16px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 18px;
         cursor: pointer;
         transition: all 0.15s ease;
+        text-align: center;
       }
 
       .action-btn.cancel {
-        background: #ffffff;
-        color: #475569;
+        background: transparent;
+        color: #009BF4;
+        border: 1px solid #009BF4;
       }
 
       .action-btn.cancel:hover {
-        background: #f1f5f9;
+        background: rgba(0, 155, 244, 0.06);
       }
 
       .action-btn.save {
-        background: #3b82f6;
-        color: white;
-        border-color: #3b82f6;
+        background: #009BF4;
+        color: #ffffff;
+        border: 1px solid #009BF4;
       }
 
       .action-btn.save:hover {
-        background: #2563eb;
+        background: #0084d1;
       }
 
       /* ── Canvas area ─────────────────────────────────────────────── */
@@ -417,13 +425,13 @@ import { RegionManager } from './region-manager';
 
       .region {
         position: absolute;
+        box-sizing: border-box;
         border: 2px solid rgba(59, 130, 246, 0.7);
         background: rgba(59, 130, 246, 0.12);
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: none;
-        transition: border-color 0.15s ease, background 0.15s ease;
       }
 
       .region.circle {
@@ -437,7 +445,8 @@ import { RegionManager } from './region-manager';
       .region.selected {
         border-color: #3b82f6;
         background: rgba(59, 130, 246, 0.2);
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        outline: 2px solid rgba(59, 130, 246, 0.4);
+        outline-offset: -1px;
         z-index: 10;
       }
 
@@ -449,7 +458,8 @@ import { RegionManager } from './region-manager';
       .region.unmapped.selected {
         border-color: #f59e0b;
         background: rgba(245, 158, 11, 0.2);
-        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+        outline: 2px solid rgba(245, 158, 11, 0.4);
+        outline-offset: -1px;
       }
 
       .region.preview {

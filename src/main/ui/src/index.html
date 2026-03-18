@@ -142,6 +142,19 @@
   </div>
 
 
+  <!-- Custom Image Map — Designer + Runtime Renderer -->
+  <div class="form-section">
+    <h3>Custom Image Map — Designer</h3>
+    <div class="subtitle">Upload an image, draw regions, and map them to options. Click "Save" to apply.</div>
+    <custom-image-map-designer id="imageMapDesigner"></custom-image-map-designer>
+  </div>
+
+  <div class="form-section">
+    <h3>Custom Image Map — Runtime Renderer</h3>
+    <div class="subtitle">Click on regions to select options (save from designer above to populate)</div>
+    <custom-image-map-renderer id="customImageMap"></custom-image-map-renderer>
+  </div>
+
   <pre id="log"></pre>
 
   <script>
@@ -282,6 +295,16 @@
       },
     };
 
+    const customImageMapField = {
+      fieldId: 'customImageMap',
+      attrs: {
+        options: [
+          'Region A', 'Region B', 'Region C',
+          'Region D', 'Region E', 'Region F',
+        ],
+      },
+    };
+
     // ── Wire up input elements ─────────────────────────────
     customElements.whenDefined('text-renderer').then(() => {
       document.getElementById('fullName').field = fullNameField;
@@ -337,6 +360,40 @@
     customElements.whenDefined('pick-many-car-image-renderer').then(() => {
       const carDmg = document.getElementById('carDamage');
       carDmg.field = carDamageField;
+    });
+
+    // ── Wire up Custom Image Map designer + renderer ──────
+    customElements.whenDefined('custom-image-map-designer').then(() => {
+      const designer = document.getElementById('imageMapDesigner');
+      designer.field = customImageMapField;
+
+      designer.addEventListener('image-map-designer-save', (e) => {
+        const config = e.detail;
+        const updatedField = {
+          ...customImageMapField,
+          attrs: { ...customImageMapField.attrs, imageMapConfig: config },
+        };
+        const renderer = document.getElementById('customImageMap');
+        if (renderer) {
+          renderer.field = updatedField;
+        }
+        const log = document.getElementById('log');
+        const ts = new Date().toLocaleTimeString();
+        log.textContent += `[${ts}] Designer saved — ${config.regions.length} region(s)\n`;
+        log.scrollTop = log.scrollHeight;
+      });
+
+      designer.addEventListener('image-map-designer-cancel', () => {
+        const log = document.getElementById('log');
+        const ts = new Date().toLocaleTimeString();
+        log.textContent += `[${ts}] Designer cancelled\n`;
+        log.scrollTop = log.scrollHeight;
+      });
+    });
+
+    customElements.whenDefined('custom-image-map-renderer').then(() => {
+      const renderer = document.getElementById('customImageMap');
+      renderer.field = customImageMapField;
     });
 
     // ── Log events ─────────────────────────────────────────

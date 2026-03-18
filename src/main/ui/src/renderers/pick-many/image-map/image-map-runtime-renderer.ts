@@ -167,7 +167,6 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
 
       .view-panel {
         width: 100%;
-        max-width: 560px;
         background: #ffffff;
         border-radius: 12px;
         box-shadow:
@@ -199,7 +198,6 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
         border: 2px dashed #e2e8f0;
         border-radius: 12px;
         width: 100%;
-        max-width: 560px;
       }
 
       /* ── Region hotspot overlays ────────────────────────────────── */

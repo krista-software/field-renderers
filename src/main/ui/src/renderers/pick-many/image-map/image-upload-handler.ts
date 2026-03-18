@@ -1,14 +1,14 @@
 import { WritableSignal } from '@angular/core';
 import { ImageMapRegion } from './image-map-models';
 
-/** Maximum image width in pixels before client-side downscale. */
-const MAX_IMAGE_WIDTH = 800;
-
 /**
  * Encapsulates all image upload and processing logic for the image-map designer.
  *
  * This is a plain TypeScript class with no Angular dependency — it operates
  * entirely through the writable signals injected via the constructor.
+ *
+ * The original image is kept at full resolution — no downscaling or
+ * quality reduction is applied.
  */
 export class ImageUploadHandler {
 
@@ -64,22 +64,8 @@ export class ImageUploadHandler {
       const img = new Image();
       img.onload = () => {
 
-        if (img.naturalWidth > MAX_IMAGE_WIDTH) {
-
-          // Downscale
-          const scale = MAX_IMAGE_WIDTH / img.naturalWidth;
-          const canvas = document.createElement('canvas');
-          canvas.width = MAX_IMAGE_WIDTH;
-          canvas.height = Math.round(img.naturalHeight * scale);
-          const ctx = canvas.getContext('2d')!;
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          this.imageData.set(canvas.toDataURL(file.type || 'image/png', 0.85));
-          this.imageAspectRatio.set(canvas.width / canvas.height);
-        } else {
-
-          this.imageData.set(dataUrl);
-          this.imageAspectRatio.set(img.naturalWidth / img.naturalHeight);
-        }
+        this.imageData.set(dataUrl);
+        this.imageAspectRatio.set(img.naturalWidth / img.naturalHeight);
       };
       img.src = dataUrl;
     };
