@@ -493,12 +493,12 @@
         </div>
         <h1 class="header-title">Field Renderers — Component Showcase</h1>
         <p class="header-subtitle">
-          Live instances of all 21 Angular Elements web components. Each card renders the actual custom element and logs emitted value changes.
+          Live instances of all 23 Angular Elements web components. Each card renders the actual custom element and logs emitted value changes.
         </p>
       </div>
       <div class="header-meta" aria-label="Bundle info">
         <span class="version-badge" id="version-display">v?.?.?</span>
-        <span class="renderer-count-badge" id="count-display">21 renderers across 3 categories</span>
+        <span class="renderer-count-badge" id="count-display">23 renderers across 3 categories</span>
       </div>
     </div>
   </header>
@@ -528,7 +528,7 @@
           <h2 class="section-title" id="section-pick-many">Pick Many Renderers</h2>
           <p class="section-desc">Multi-select field variants — an array of values emitted on each change</p>
         </div>
-        <span class="section-count">7 renderers</span>
+        <span class="section-count">9 renderers</span>
       </div>
 
       <div class="cards-grid" id="grid-pick-many"></div>
@@ -588,6 +588,22 @@
       'Left Rear Wheel', 'Right Rear Wheel',
       'Roof'
     ];
+
+    var CUSTOM_MAP_OPTIONS = ['Zone A', 'Zone B', 'Zone C', 'Zone D'];
+
+    // Sample imageMapConfig for the runtime renderer demo.
+    // Uses a minimal inline SVG as the demo image with pre-defined regions.
+    var SAMPLE_IMAGE_MAP_CONFIG = {
+      version: 1,
+      imageData: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23e2e8f0' width='400' height='300'/%3E%3Ctext x='200' y='150' text-anchor='middle' font-family='sans-serif' font-size='16' fill='%2394a3b8'%3ESample Image%3C/text%3E%3Ccircle cx='100' cy='80' r='30' fill='%23bfdbfe' opacity='0.5'/%3E%3Crect x='250' y='50' width='80' height='60' rx='4' fill='%23bbf7d0' opacity='0.5'/%3E%3Ccircle cx='100' cy='220' r='35' fill='%23fde68a' opacity='0.5'/%3E%3Crect x='240' y='180' width='90' height='70' rx='4' fill='%23fecaca' opacity='0.5'/%3E%3C/svg%3E",
+      imageAspectRatio: 4 / 3,
+      regions: [
+        { id: 'r-demo1', shape: 'circle',    x: 25, y: 27, width: 15, height: 20, mappedOption: 'Zone A' },
+        { id: 'r-demo2', shape: 'rectangle', x: 72.5, y: 27, width: 20, height: 20, mappedOption: 'Zone B' },
+        { id: 'r-demo3', shape: 'circle',    x: 25, y: 73, width: 17.5, height: 23, mappedOption: 'Zone C' },
+        { id: 'r-demo4', shape: 'rectangle', x: 71.25, y: 72, width: 22.5, height: 23, mappedOption: 'Zone D' }
+      ]
+    };
 
     var RENDERERS = {
       'pick-one': [
@@ -693,6 +709,26 @@
             fieldId: 'demo-car-image',
             label: 'Select damaged areas',
             attrs: { options: CAR_OPTIONS }
+          }
+        },
+        {
+          tagName: 'custom-image-map-renderer',
+          label: 'Custom Image Map (Runtime)',
+          full: true,
+          field: {
+            fieldId: 'demo-custom-image-map',
+            label: 'Select zones',
+            attrs: { options: CUSTOM_MAP_OPTIONS, imageMapConfig: SAMPLE_IMAGE_MAP_CONFIG }
+          }
+        },
+        {
+          tagName: 'custom-image-map-designer',
+          label: 'Custom Image Map (Designer)',
+          full: true,
+          field: {
+            fieldId: 'demo-custom-image-map-designer',
+            label: 'Design your image map',
+            attrs: { options: CUSTOM_MAP_OPTIONS }
           }
         }
       ],
@@ -821,29 +857,58 @@
       // BaseRenderer uses { bubbles: true, composed: true } so events
       // cross the shadow boundary and reach this wrapper.
       card.addEventListener('field-value-change', function(e) {
-        var detail = e.detail;
-        var ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        var valueStr = JSON.stringify(detail.value);
+        appendLogEntry(logPre, e.detail.fieldId, e.detail.value);
+      });
 
-        // Keep at most 5 log lines to avoid overflow crowding the card
-        var lines = logPre.querySelectorAll('.log-entry');
-        if (lines.length >= 5) {
-          logPre.removeChild(lines[0]);
+      // ── Designer-specific events ──────────────────────────────────
+      // When the designer emits save/cancel, log the event and
+      // feed the saved config to the runtime renderer card.
+      card.addEventListener('image-map-designer-save', function(e) {
+        var config = e.detail;
+        var regionCount = config && config.regions ? config.regions.length : 0;
+        appendLogEntry(logPre, def.field.fieldId, 'SAVED — ' + regionCount + ' regions');
+
+        // Feed the saved config to the runtime renderer card
+        var runtimeEl = document.querySelector('custom-image-map-renderer');
+        if (runtimeEl && config) {
+          var runtimeField = Object.assign({}, runtimeEl.field || {});
+          runtimeField.attrs = Object.assign({}, runtimeField.attrs || {}, { imageMapConfig: config });
+          // Also sync options from the config's mapped regions
+          var mappedOpts = config.regions.map(function(r) { return r.mappedOption; }).filter(Boolean);
+          if (mappedOpts.length > 0) {
+            runtimeField.attrs.options = mappedOpts;
+          }
+          runtimeEl.field = runtimeField;
+          runtimeEl.value = [];
         }
+      });
 
-        var entry = document.createElement('span');
-        entry.className = 'log-entry';
-        entry.innerHTML =
-          '<span class="log-ts">[' + ts + ']</span> ' +
-          '<span class="log-field">' + escapeHtml(detail.fieldId) + '</span>' +
-          ' &rarr; ' +
-          '<span class="log-value">' + escapeHtml(valueStr) + '</span>';
-
-        logPre.appendChild(entry);
-        logPre.scrollTop = logPre.scrollHeight;
+      card.addEventListener('image-map-designer-cancel', function() {
+        appendLogEntry(logPre, def.field.fieldId, 'CANCELLED');
       });
 
       return card;
+    }
+
+    function appendLogEntry(logPre, fieldId, value) {
+      var ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      var valueStr = typeof value === 'string' ? value : JSON.stringify(value);
+
+      var lines = logPre.querySelectorAll('.log-entry');
+      if (lines.length >= 5) {
+        logPre.removeChild(lines[0]);
+      }
+
+      var entry = document.createElement('span');
+      entry.className = 'log-entry';
+      entry.innerHTML =
+        '<span class="log-ts">[' + ts + ']</span> ' +
+        '<span class="log-field">' + escapeHtml(fieldId) + '</span>' +
+        ' &rarr; ' +
+        '<span class="log-value">' + escapeHtml(valueStr) + '</span>';
+
+      logPre.appendChild(entry);
+      logPre.scrollTop = logPre.scrollHeight;
     }
 
     function escapeHtml(str) {

@@ -23,6 +23,8 @@ import { PickManyIconRendererComponent } from './renderers/pick-many/pick-many-i
 import { PickManyBodyRendererComponent } from './renderers/pick-many/pick-many-body-renderer';
 import { PickManyBodyImageRendererComponent } from './renderers/pick-many/pick-many-body-image-renderer';
 import { PickManyCarImageRendererComponent } from './renderers/pick-many/pick-many-car-image-renderer';
+import { CustomImageMapRendererComponent } from './renderers/pick-many/image-map/image-map-runtime-renderer';
+import { CustomImageMapDesignerComponent } from './renderers/pick-many/image-map/image-map-designer';
 
 import { TextRendererComponent } from './renderers/input/text-renderer';
 import { NumberRendererComponent } from './renderers/input/number-renderer';
@@ -33,9 +35,15 @@ import { DateRendererComponent } from './renderers/input/date-renderer';
 
 import { Type } from '@krista/types/core/src/Type';
 import {
+  CreateDesignerResult,
   DynamicFieldRenderersAPI,
   RendererManifestEntry,
 } from './renderers/models';
+
+export interface ComponentRegistryEntry {
+  renderer: any;
+  authoring?: any;
+}
 
 (async () => {
 
@@ -50,12 +58,12 @@ import {
   // Helper to register a custom element and record it in the manifest.
   const register = (
     tagName: string,
-    component: any,
+    component: ComponentRegistryEntry,
     type: Type,
     label: string,
   ) => {
 
-    const element = createCustomElement(component, {
+    const element = createCustomElement(component.renderer, {
       injector: app.injector,
     });
     if (!customElements.get(tagName)) {
@@ -66,27 +74,37 @@ import {
   };
 
   // ── Pick-One (PickOne) variants ──────────────────────────────────────
-  register('pick-one-renderer', PickOneRendererComponent, Type.PICK_ONE_FIELD, 'Color Swatches');
-  register('pick-one-radio-renderer', PickOneRadioRendererComponent, Type.PICK_ONE_FIELD, 'Radio Cards');
-  register('pick-one-dropdown-renderer', PickOneDropdownRendererComponent, Type.PICK_ONE_FIELD, 'Dropdown Select');
-  register('pick-one-icon-renderer', PickOneIconRendererComponent, Type.PICK_ONE_FIELD, 'Icon Cards');
+  register('pick-one-renderer', {renderer: PickOneRendererComponent}, Type.PICK_ONE_FIELD, 'Color Swatches');
+  register('pick-one-radio-renderer', {renderer: PickOneRadioRendererComponent}, Type.PICK_ONE_FIELD, 'Radio Cards');
+  register('pick-one-dropdown-renderer', {renderer: PickOneDropdownRendererComponent}, Type.PICK_ONE_FIELD, 'Dropdown Select');
+  register('pick-one-icon-renderer', {renderer: PickOneIconRendererComponent}, Type.PICK_ONE_FIELD, 'Icon Cards');
 
   // ── Pick-Many (Checkboxes) variants ─────────────────────────────────
-  register('pick-many-renderer', PickManyRendererComponent, Type.CHECKBOXES_FIELD, 'Emoji Grid');
-  register('pick-many-chip-renderer', PickManyChipRendererComponent, Type.CHECKBOXES_FIELD, 'Chip Toggles');
-  register('pick-many-toggle-renderer', PickManyToggleRendererComponent, Type.CHECKBOXES_FIELD, 'Toggle Switches');
-  register('pick-many-icon-renderer', PickManyIconRendererComponent, Type.CHECKBOXES_FIELD, 'Icon Tiles');
-  register('pick-many-body-renderer', PickManyBodyRendererComponent, Type.CHECKBOXES_FIELD, 'Body Map');
-  register('pick-many-body-image-renderer', PickManyBodyImageRendererComponent, Type.CHECKBOXES_FIELD, 'Body Image Map');
-  register('pick-many-car-image-renderer', PickManyCarImageRendererComponent, Type.CHECKBOXES_FIELD, 'Car Image Map');
+  register('pick-many-renderer', {renderer: PickManyRendererComponent}, Type.CHECKBOXES_FIELD, 'Emoji Grid');
+  register('pick-many-chip-renderer', {renderer: PickManyChipRendererComponent}, Type.CHECKBOXES_FIELD, 'Chip Toggles');
+  register('pick-many-toggle-renderer', {renderer: PickManyToggleRendererComponent}, Type.CHECKBOXES_FIELD, 'Toggle Switches');
+  register('pick-many-icon-renderer', {renderer: PickManyIconRendererComponent}, Type.CHECKBOXES_FIELD, 'Icon Tiles');
+  register('pick-many-body-renderer', {renderer: PickManyBodyRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Map');
+  register('pick-many-body-image-renderer', {renderer: PickManyBodyImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Image Map');
+  register('pick-many-car-image-renderer', {renderer: PickManyCarImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Car Image Map');
+  register('custom-image-map-renderer', {renderer: CustomImageMapRendererComponent}, Type.CHECKBOXES_FIELD, 'Custom Image Map');
+
+  // ── Designer (not in manifest — exposed via createDesigner API) ──
+  const designerElement = createCustomElement(CustomImageMapDesignerComponent, {
+    injector: app.injector,
+  });
+  if (!customElements.get('custom-image-map-designer')) {
+
+    customElements.define('custom-image-map-designer', designerElement);
+  }
 
   // ── Input field variants ──────────────────────────────────────────
-  register('text-renderer', TextRendererComponent, Type.TEXT_FIELD, 'Text Input');
-  register('number-renderer', NumberRendererComponent, Type.NUMBER_FIELD, 'Number Input');
-  register('paragraph-renderer', ParagraphRendererComponent, Type.PARAGRAPH_FIELD, 'Paragraph');
-  register('email-renderer', EmailRendererComponent, Type.EMAIL_FIELD, 'Email Input');
-  register('phone-renderer', PhoneRendererComponent, Type.PHONE_FIELD, 'Phone Input');
-  register('date-renderer', DateRendererComponent, Type.DATE_FIELD, 'Date Picker');
+  register('text-renderer', {renderer: TextRendererComponent}, Type.TEXT_FIELD, 'Text Input');
+  register('number-renderer', {renderer: NumberRendererComponent}, Type.NUMBER_FIELD, 'Number Input');
+  register('paragraph-renderer', {renderer: ParagraphRendererComponent}, Type.PARAGRAPH_FIELD, 'Paragraph');
+  register('email-renderer', {renderer: EmailRendererComponent}, Type.EMAIL_FIELD, 'Email Input');
+  register('phone-renderer', {renderer: PhoneRendererComponent}, Type.PHONE_FIELD, 'Phone Input');
+  register('date-renderer', {renderer: DateRendererComponent}, Type.DATE_FIELD, 'Date Picker');
 
   // ── Expose runtime API ──────────────────────────────────────────────
   const api: DynamicFieldRenderersAPI = {
@@ -134,6 +152,35 @@ import {
         destroy: () => {
 
           el.removeEventListener('field-value-change', listener);
+          el.remove();
+        },
+      };
+    },
+
+    createDesigner(
+      field: Record<string, unknown>,
+      onSave: (config: unknown) => void,
+      onCancel: () => void,
+    ): CreateDesignerResult | null {
+
+      if (!customElements.get('custom-image-map-designer')) {
+
+        return null;
+      }
+      const el = document.createElement('custom-image-map-designer');
+      (el as any).field = field;
+
+      const saveListener = (e: Event) => onSave((e as CustomEvent).detail);
+      const cancelListener = () => onCancel();
+      el.addEventListener('image-map-designer-save', saveListener);
+      el.addEventListener('image-map-designer-cancel', cancelListener);
+
+      return {
+        element: el,
+        destroy: () => {
+
+          el.removeEventListener('image-map-designer-save', saveListener);
+          el.removeEventListener('image-map-designer-cancel', cancelListener);
           el.remove();
         },
       };

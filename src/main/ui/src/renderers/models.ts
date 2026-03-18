@@ -41,10 +41,34 @@ export interface CreateRendererResult {
   destroy: () => void;
 }
 
+/** Result returned by `createDesigner()`. */
+export interface CreateDesignerResult {
+
+  /** The designer custom element. */
+  element: HTMLElement;
+
+  /** Removes event listeners and the element from the DOM. */
+  destroy: () => void;
+}
+
 export interface DynamicFieldRenderersAPI extends RendererManifest {
 
   getTypes(): Type[];
   getRenderersByType(type: Type): RendererManifestEntry[];
   createElement(tagName: string, field: Record<string, unknown>, value?: string | string[] | null): HTMLElement | null;
   createRenderer(tagName: string, field: Record<string, unknown>, onChange: (detail: { fieldId: string; value: string | string[] }) => void, value?: string | string[] | null): CreateRendererResult | null;
+
+  /**
+   * Creates the image-map designer element for building a custom image map.
+   *
+   * @param field The field config (must include `attrs.options` for mapping).
+   * @param onSave Called when the user saves — receives the `ImageMapConfig`.
+   * @param onCancel Called when the user cancels.
+   * @returns A result with the element and a destroy function, or null if the designer is not available.
+   */
+  createDesigner(
+    field: Record<string, unknown>,
+    onSave: (config: unknown) => void,
+    onCancel: () => void,
+  ): CreateDesignerResult | null;
 }
