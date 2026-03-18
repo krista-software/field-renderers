@@ -20,6 +20,9 @@ export interface RendererManifestEntry {
 
   /** Human-readable label for UI display. */
   label: string;
+
+  /** Whether this renderer has an authoring/designer component. */
+  hasAuthoring: boolean;
 }
 
 /**
@@ -57,6 +60,9 @@ export interface DynamicFieldRenderersAPI extends RendererManifest {
   getRenderersByType(type: Type): RendererManifestEntry[];
   createElement(tagName: string, field: Record<string, unknown>, value?: string | string[] | null): HTMLElement | null;
   createRenderer(tagName: string, field: Record<string, unknown>, onChange: (detail: { fieldId: string; value: string | string[] }) => void, value?: string | string[] | null): CreateRendererResult | null;
+
+  /** Returns true if the given renderer tag name has an authoring/designer component. */
+  hasDesigner(tagName: string): boolean;
 
   /**
    * Creates the image-map designer element for building a custom image map.

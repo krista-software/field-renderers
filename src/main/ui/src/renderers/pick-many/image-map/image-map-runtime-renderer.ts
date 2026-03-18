@@ -418,7 +418,14 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
   readonly config = computed<ImageMapConfig | null>(() => {
 
     const f = this.field();
-    return f?.['attrs']?.imageMapConfig ?? null;
+    const raw = f?.['attrs']?.imageMapConfig;
+    if (!raw) return null;
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return parsed?.regions ? parsed : null;
+    } catch {
+      return null;
+    }
   });
 
   /** Image URL from the config. */
@@ -431,10 +438,10 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
   readonly activeRegions = computed<ImageMapRegion[]>(() => {
 
     const cfg = this.config();
-    if (!cfg) return [];
+    if (!cfg?.regions) return [];
 
     const opts = new Set(this.options().map(o => o.toLowerCase()));
-    return cfg.regions.filter(r => opts.has(r.mappedOption.toLowerCase()));
+    return cfg.regions.filter(r => r.mappedOption && opts.has(r.mappedOption.toLowerCase()));
   });
 
   constructor() {

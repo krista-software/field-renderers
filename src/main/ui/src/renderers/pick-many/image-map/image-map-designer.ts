@@ -55,7 +55,7 @@ import { RegionManager } from './region-manager';
                   stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
           <div class="upload-title">Drop an image here or click to browse</div>
-          <div class="upload-hint">PNG, JPG, SVG, WebP — max 800px width recommended</div>
+          <div class="upload-hint">PNG, JPG, SVG, WebP — max 4 MB</div>
           <input
             #fileInput
             type="file"
@@ -276,6 +276,7 @@ import { RegionManager } from './region-manager';
         background: #f8fafc;
         cursor: pointer;
         transition: all 0.2s ease;
+        height: 100%;
       }
 
       .upload-zone:hover {

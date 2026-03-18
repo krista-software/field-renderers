@@ -54,6 +54,7 @@ export interface ComponentRegistryEntry {
   });
 
   const registeredRenderers: RendererManifestEntry[] = [];
+  const authoringRegistry = new Map<string, any>();
 
   // Helper to register a custom element and record it in the manifest.
   const register = (
@@ -70,7 +71,12 @@ export interface ComponentRegistryEntry {
 
       customElements.define(tagName, element);
     }
-    registeredRenderers.push({ tagName, type, label });
+    const hasAuthoring = !!component.authoring;
+    registeredRenderers.push({ tagName, type, label, hasAuthoring });
+    if (component.authoring) {
+
+      authoringRegistry.set(tagName, component.authoring);
+    }
   };
 
   // ── Pick-One (PickOne) variants ──────────────────────────────────────
@@ -87,7 +93,7 @@ export interface ComponentRegistryEntry {
   register('pick-many-body-renderer', {renderer: PickManyBodyRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Map');
   register('pick-many-body-image-renderer', {renderer: PickManyBodyImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Image Map');
   register('pick-many-car-image-renderer', {renderer: PickManyCarImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Car Image Map');
-  register('custom-image-map-renderer', {renderer: CustomImageMapRendererComponent}, Type.CHECKBOXES_FIELD, 'Custom Image Map');
+  register('custom-image-map-renderer', {renderer: CustomImageMapRendererComponent, authoring: CustomImageMapDesignerComponent}, Type.CHECKBOXES_FIELD, 'Custom Image Map');
 
   // ── Designer (not in manifest — exposed via createDesigner API) ──
   const designerElement = createCustomElement(CustomImageMapDesignerComponent, {
@@ -120,6 +126,11 @@ export interface ComponentRegistryEntry {
     getRenderersByType(type: Type): RendererManifestEntry[] {
 
       return registeredRenderers.filter(r => r.type === type);
+    },
+
+    hasDesigner(tagName: string): boolean {
+
+      return authoringRegistry.has(tagName);
     },
 
     createElement(tagName: string, field: Record<string, unknown>, value?: string | string[] | null): HTMLElement | null {

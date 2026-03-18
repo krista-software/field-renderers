@@ -525,7 +525,12 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
     const f = this.field();
     const raw = f?.['attrs']?.imageMapConfig;
     if (!raw) return null;
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return parsed?.regions ? parsed : null;
+    } catch {
+      return null;
+    }
   });
 
   /** Whether we're in custom image map mode. */
@@ -540,9 +545,9 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
    */
   readonly activeRegions = computed<ImageMapRegion[]>(() => {
     const cfg = this.imageMapConfig();
-    if (!cfg) return [];
+    if (!cfg?.regions) return [];
     const opts = new Set(this.options().map(o => o.toLowerCase()));
-    return cfg.regions.filter(r => opts.has(r.mappedOption.toLowerCase()));
+    return cfg.regions.filter(r => r.mappedOption && opts.has(r.mappedOption.toLowerCase()));
   });
 
   /** The currently hovered region in custom image map mode. */
