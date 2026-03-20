@@ -248,12 +248,13 @@ export class CanvasInteraction {
     if (handle.includes('n')) newTop = pct.y;
     if (handle.includes('s')) newBottom = pct.y;
 
-    // For circle, keep aspect ratio (force to square)
+    // For circle, keep aspect ratio (force to square) using the dragged axis
     if (snap.shape === 'circle') {
 
       const w = Math.abs(newRight - newLeft);
       const h = Math.abs(newBottom - newTop);
-      const size = Math.max(w, h);
+      // Use the dimension of the axis being dragged, not the max
+      const size = (handle === 'e' || handle === 'w') ? w : h;
 
       if (handle.includes('w')) newLeft = newRight - size;
       else newRight = newLeft + size;

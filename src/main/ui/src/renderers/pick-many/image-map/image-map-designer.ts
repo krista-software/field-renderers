@@ -73,19 +73,19 @@ import { RegionManager } from './region-manager';
         <div class="toolbar">
           <div class="tool-group">
             <button class="tool-btn" [class.active]="activeTool() === 'dot'"
-                    (click)="toggleTool('dot')" title="Place Dot" type="button">
+                    (click)="toggleTool('dot')" title="Place Dot (click to place)" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="3" fill="currentColor"/>
               </svg>
             </button>
             <button class="tool-btn" [class.active]="activeTool() === 'circle'"
-                    (click)="toggleTool('circle')" title="Draw Circle" type="button">
+                    (click)="toggleTool('circle')" title="Draw Circle (click and drag)" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/>
               </svg>
             </button>
             <button class="tool-btn" [class.active]="activeTool() === 'rectangle'"
-                    (click)="toggleTool('rectangle')" title="Draw Rectangle" type="button">
+                    (click)="toggleTool('rectangle')" title="Draw Rectangle (click and drag)" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <rect x="3" y="4" width="14" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
               </svg>
@@ -97,7 +97,7 @@ import { RegionManager } from './region-manager';
               class="tool-btn danger"
               [class.disabled]="selectedRegionId() === null"
               (click)="regionMgr.deleteSelected()"
-              title="Delete selected region"
+              title="Delete selected region (Del)"
               type="button"
             >
               <svg viewBox="0 0 20 20" fill="none">
@@ -118,10 +118,16 @@ import { RegionManager } from './region-manager';
             </button>
           </div>
 
-          <div class="tool-group">
-            <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSave()" type="button">
-              @if (uploading()) { Uploading... } @else { Save }
-            </button>
+          <div class="tool-group save-group">
+            @if (pendingSave()) {
+              <span class="save-warning">{{ unmappedCount() }} unmapped regions</span>
+              <button class="action-btn save-confirm" (click)="confirmSave()" type="button">Save anyway</button>
+              <button class="action-btn save-cancel" (click)="pendingSave.set(false)" type="button">Cancel</button>
+            } @else {
+              <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSaveClick()" type="button">
+                @if (uploading()) { Uploading... } @else { Save }
+              </button>
+            }
           </div>
         </div>
 
@@ -158,7 +164,10 @@ import { RegionManager } from './region-manager';
               [style.height.%]="region.shape === 'dot' ? null : region.height"
               [attr.data-region-id]="region.id"
             >
-              <span class="region-label">{{ region.mappedOption || '?' }}</span>
+              @if (region.shape !== 'dot') {
+                <span class="region-label">{{ region.mappedOption || '?' }}</span>
+              }
+              <span class="region-tooltip">{{ region.mappedOption || 'Unmapped' }}</span>
 
               <!-- Resize handles when selected -->
               @if (selectedRegionId() === region.id) {
@@ -190,44 +199,44 @@ import { RegionManager } from './region-manager';
 
         <!-- ── Step 3: Option Mapping Panel ─────────────────────────── -->
         <div class="mapping-panel">
-          @if (selectedRegion(); as region) {
-            <div class="mapping-title">Map to option:</div>
-            <div class="mapping-options">
-              @for (opt of availableOptions(); track opt) {
-                <button
-                  class="mapping-option"
-                  [class.active]="region.mappedOption === opt"
-                  [class.taken]="regionMgr.isMappedToOther(opt, region.id)"
-                  (click)="regionMgr.mapOptionToRegion(opt)"
-                  type="button"
-                >
-                  {{ opt }}
-                  @if (regionMgr.isMappedToOther(opt, region.id)) {
-                    <span class="taken-badge">in use</span>
-                  }
-                </button>
-              }
-              @if (region.mappedOption) {
-                <button
-                  class="mapping-option clear"
-                  (click)="regionMgr.mapOptionToRegion('')"
-                  type="button"
-                >
-                  Clear mapping
-                </button>
-              }
-            </div>
-          } @else {
-            <div class="mapping-hint">Select a region to map it to an option</div>
-          }
-        </div>
-
-        <!-- ── Region count / warnings ──────────────────────────────── -->
-        <div class="status-bar">
-          <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
-          @if (unmappedCount() > 0) {
-            <span class="warning">{{ unmappedCount() }} unmapped</span>
-          }
+          <div class="mapping-content">
+            @if (selectedRegion(); as region) {
+              <div class="mapping-title">Map to option:</div>
+              <div class="mapping-options">
+                @for (opt of availableOptions(); track opt) {
+                  <button
+                    class="mapping-option"
+                    [class.active]="region.mappedOption === opt"
+                    [class.taken]="regionMgr.isMappedToOther(opt, region.id)"
+                    (click)="regionMgr.mapOptionToRegion(opt)"
+                    type="button"
+                  >
+                    {{ opt }}
+                    @if (regionMgr.isMappedToOther(opt, region.id)) {
+                      <span class="taken-badge">in use</span>
+                    }
+                  </button>
+                }
+                @if (region.mappedOption) {
+                  <button
+                    class="mapping-option clear"
+                    (click)="regionMgr.mapOptionToRegion('')"
+                    type="button"
+                  >
+                    Clear mapping
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="mapping-hint">Select a region to map it to an option</div>
+            }
+          </div>
+          <div class="mapping-status">
+            <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
+            @if (unmappedCount() > 0) {
+              <span class="warning">{{ unmappedCount() }} unmapped</span>
+            }
+          </div>
         </div>
       }
     </div>
@@ -252,7 +261,6 @@ import { RegionManager } from './region-manager';
         overflow: hidden;
       }
 
-      /* ── Upload zone ────────────────────────────────────────────── */
 
       .upload-zone {
         display: flex;
@@ -295,7 +303,6 @@ import { RegionManager } from './region-manager';
         color: #94a3b8;
       }
 
-      /* ── Toolbar ─────────────────────────────────────────────────── */
 
       .toolbar {
         display: flex;
@@ -387,7 +394,39 @@ import { RegionManager } from './region-manager';
         cursor: not-allowed;
       }
 
-      /* ── Canvas area ─────────────────────────────────────────────── */
+      .save-warning {
+        font-size: 11px;
+        font-weight: 600;
+        color: #f59e0b;
+        white-space: nowrap;
+      }
+
+      .save-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .action-btn.save-confirm {
+        background: #f59e0b;
+        color: #ffffff;
+        border: 1px solid #f59e0b;
+      }
+
+      .action-btn.save-confirm:hover {
+        background: #d97706;
+      }
+
+      .action-btn.save-cancel {
+        background: transparent;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+      }
+
+      .action-btn.save-cancel:hover {
+        background: #f1f5f9;
+      }
+
 
       .canvas-area {
         flex: 1;
@@ -417,21 +456,20 @@ import { RegionManager } from './region-manager';
         pointer-events: none;
       }
 
-      /* ── Region overlays ─────────────────────────────────────────── */
 
       .region {
         position: absolute;
         box-sizing: border-box;
-        border: 2px solid rgba(59, 130, 246, 0.7);
-        background: rgba(59, 130, 246, 0.12);
+        border: 2.5px solid rgba(59, 130, 246, 0.85);
+        background: rgba(59, 130, 246, 0.15);
         display: flex;
         align-items: center;
         justify-content: center;
-        pointer-events: none;
+        pointer-events: auto;
+        filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.3));
       }
 
       .region.selected {
-        pointer-events: auto;
         cursor: move;
       }
 
@@ -445,68 +483,81 @@ import { RegionManager } from './region-manager';
 
       .region.dot {
         border-radius: 50%;
-        border: none;
-        background: rgba(229, 57, 53, 0.7);
-        box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.3);
+        border: 2px solid #fff;
+        background: rgba(229, 57, 53, 0.9);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
         width: 14px !important;
         height: 14px !important;
         transform: translate(-50%, -50%);
-        margin-left: 0;
-        margin-top: 0;
+        filter: none;
       }
-
-      .region.dot .region-label {
-        display: none;
-      }
-
-      .region.selected {
-        border-color: #3b82f6;
-        background: rgba(59, 130, 246, 0.2);
-        outline: 2px solid rgba(59, 130, 246, 0.4);
-        outline-offset: -1px;
-        z-index: 10;
-      }
-
-      .region.dot.selected {
-        background: rgba(229, 57, 53, 0.9);
-        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.4);
-        outline: none;
-      }
-
-      .region.unmapped {
-        border-color: rgba(245, 158, 11, 0.7);
-        background: rgba(245, 158, 11, 0.12);
-      }
-
-      .region.unmapped.selected {
-        border-color: #f59e0b;
-        background: rgba(245, 158, 11, 0.2);
-        outline: 2px solid rgba(245, 158, 11, 0.4);
-        outline-offset: -1px;
-      }
-
-      .region.preview {
-        border-style: dashed;
-        border-color: rgba(59, 130, 246, 0.5);
-        background: rgba(59, 130, 246, 0.08);
-        z-index: 20;
-      }
+      .region.dot .region-label { display: none; }
+      .region.mapped { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.15); }
+      .region.unmapped { border-color: rgba(245, 158, 11, 0.7); background: rgba(245, 158, 11, 0.12); }
+      .region.dot.mapped, .region.dot.unmapped { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+      .region.dot.mapped { background: rgba(34, 197, 94, 0.9); }
+      .region.dot.unmapped { background: rgba(245, 158, 11, 0.9); }
+      .region.selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); outline: 2px solid rgba(59, 130, 246, 0.4); outline-offset: -1px; z-index: 10; }
+      .region.mapped.selected { border-color: rgba(34, 197, 94, 0.9); background: rgba(34, 197, 94, 0.2); outline-color: rgba(34, 197, 94, 0.4); }
+      .region.unmapped.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); outline-color: rgba(245, 158, 11, 0.4); }
+      .region.dot.selected, .region.dot.mapped.selected { outline: none; }
+      .region.dot.selected { background: rgba(229, 57, 53, 0.9); box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.4); }
+      .region.dot.mapped.selected { background: rgba(34, 197, 94, 0.9); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4); }
+      .region.preview { border-style: dashed; border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.08); z-index: 20; }
 
       .region-label {
         font-size: 10px;
         font-weight: 700;
-        color: #1e3a5f;
-        background: rgba(255, 255, 255, 0.85);
-        padding: 2px 6px;
+        color: #1e293b;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 2px 8px;
         border-radius: 4px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 90%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         pointer-events: none;
       }
 
-      /* ── Resize handles ──────────────────────────────────────────── */
+      .region-tooltip {
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        transform: translateX(-50%);
+        margin-bottom: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #f1f5f9;
+        background: rgba(15, 23, 42, 0.92);
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 25;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.15s ease, visibility 0.15s ease;
+        letter-spacing: 0.3px;
+      }
+
+      .region-tooltip::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: rgba(15, 23, 42, 0.92);
+      }
+
+      .region:hover .region-tooltip {
+        opacity: 1;
+        visibility: visible;
+      }
 
       .resize-handle {
         position: absolute;
@@ -529,40 +580,22 @@ import { RegionManager } from './region-manager';
       .handle-sw { bottom: -5px; left: -5px; cursor: sw-resize; }
       .handle-w  { top: 50%; left: -5px; transform: translateY(-50%); cursor: w-resize; }
 
-      /* ── Mapping panel ───────────────────────────────────────────── */
 
       .mapping-panel {
-        flex-shrink: 0;
-        flex-grow: 0;
-        background: #ffffff;
+        flex: 0 0 auto;
+        background: #fff;
         border-top: 1px solid #e2e8f0;
         padding: 10px 12px;
         height: 80px;
         overflow-y: auto;
-      }
-
-      .mapping-title {
-        font-size: 12px;
-        font-weight: 700;
-        color: #475569;
-        margin-bottom: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .mapping-hint {
-        font-size: 12px;
-        color: #94a3b8;
-        text-align: center;
-        padding: 4px 0;
-      }
-
-      .mapping-options {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
+        flex-direction: column;
+        justify-content: space-between;
       }
-
+      .mapping-content { flex: 1; min-height: 0; }
+      .mapping-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .mapping-hint { font-size: 12px; color: #94a3b8; text-align: center; padding: 4px 0; }
+      .mapping-options { display: flex; flex-wrap: wrap; gap: 6px; }
       .mapping-option {
         padding: 6px 14px;
         border: 2px solid #e2e8f0;
@@ -574,28 +607,10 @@ import { RegionManager } from './region-manager';
         cursor: pointer;
         transition: all 0.15s ease;
       }
-
-      .mapping-option:hover {
-        border-color: #93c5fd;
-        background: #eff6ff;
-        color: #1d4ed8;
-      }
-
-      .mapping-option.active {
-        border-color: #3b82f6;
-        background: #3b82f6;
-        color: white;
-        font-weight: 600;
-      }
-
-      .mapping-option.taken {
-        opacity: 0.5;
-      }
-
-      .mapping-option.taken:hover {
-        opacity: 0.7;
-      }
-
+      .mapping-option:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+      .mapping-option.active { border-color: #3b82f6; background: #3b82f6; color: white; font-weight: 600; }
+      .mapping-option.taken { opacity: 0.5; }
+      .mapping-option.taken:hover { opacity: 0.7; }
       .mapping-option.clear {
         border-color: #fca5a5;
         color: #dc2626;
@@ -614,26 +629,18 @@ import { RegionManager } from './region-manager';
         margin-left: 4px;
       }
 
-      /* ── Status bar ──────────────────────────────────────────────── */
-
-      .status-bar {
+      .mapping-status {
         display: flex;
-        align-items: center;
         gap: 12px;
-        font-size: 12px;
-        color: #94a3b8;
+        padding-top: 6px;
+        border-top: 1px solid #f1f5f9;
+        margin-top: 6px;
       }
 
-      .region-count {
-        font-weight: 600;
-      }
+      .mapping-status .region-count, .mapping-status .warning { font-size: 11px; font-weight: 600; }
+      .mapping-status .region-count { color: #3b82f6; }
+      .mapping-status .warning { color: #f59e0b; }
 
-      .warning {
-        color: #f59e0b;
-        font-weight: 600;
-      }
-
-      /* ── Reduced motion ─────────────────────────────────────────── */
 
       @media (prefers-reduced-motion: reduce) {
 
@@ -662,6 +669,7 @@ export class CustomImageMapDesignerComponent {
   readonly selectedRegionId = signal<string | null>(null);
   readonly activeTool = signal<'select' | 'circle' | 'rectangle' | 'dot'>('dot');
   readonly drawingPreview = signal<Partial<ImageMapRegion> | null>(null);
+  readonly pendingSave = signal<boolean>(false);
 
   /** Set by host to indicate upload in progress. Mapped as a custom element property. */
   readonly uploading = input<boolean>(false);
@@ -738,6 +746,16 @@ export class CustomImageMapDesignerComponent {
         this.upload.setMediaResult(result.mediaId, result.imageUrl);
       }
     });
+
+    // Register keyboard shortcuts once the image is loaded
+    effect(() => {
+
+      if (this.imageData()) {
+        const host = this.el.nativeElement;
+        host.setAttribute('tabindex', '0');
+        host.addEventListener('keydown', this.onKeyDown);
+      }
+    });
   }
 
   // ── Pointer event bridge (resolves container then delegates) ─────
@@ -773,6 +791,21 @@ export class CustomImageMapDesignerComponent {
 
   // ── Save / Cancel ────────────────────────────────────────────────
 
+  onSaveClick(): void {
+
+    if (this.unmappedCount() > 0) {
+      this.pendingSave.set(true);
+      return;
+    }
+    this.onSave();
+  }
+
+  confirmSave(): void {
+
+    this.pendingSave.set(false);
+    this.onSave();
+  }
+
   onSave(): void {
 
     const mediaId = this.upload.mediaId;
@@ -791,6 +824,22 @@ export class CustomImageMapDesignerComponent {
 
     this.dispatchEvent('image-map-designer-cancel', null);
   }
+
+  // ── Keyboard shortcuts ───────────────────────────────────────────
+
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
+
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (this.selectedRegionId()) {
+        event.preventDefault();
+        this.regionMgr.deleteSelected();
+      }
+    } else if (event.key === 'Escape') {
+      this.selectedRegionId.set(null);
+      this.activeTool.set('select');
+      this.pendingSave.set(false);
+    }
+  };
 
   // ── Private helpers ──────────────────────────────────────────────
 

@@ -206,4 +206,4 @@ jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-jar.finalizedBy(cleanDir)
+//jar.finalizedBy(cleanDir)
