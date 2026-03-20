@@ -49,10 +49,10 @@ import { RegionManager } from './region-manager';
           (drop)="upload.onDrop($event)"
         >
           <svg class="upload-icon" viewBox="0 0 48 48" fill="none">
-            <path d="M24 32V16M24 16L18 22M24 16L30 22" stroke="#94a3b8" stroke-width="2.5"
+            <path d="M24 32V16M24 16L18 22M24 16L30 22" stroke="#A8B1BA" stroke-width="2.5"
                   stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M8 32V36C8 38.2091 9.79086 40 12 40H36C38.2091 40 40 38.2091 40 36V32"
-                  stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                  stroke="#A8B1BA" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
           <div class="upload-title">Drop an image here or click to browse</div>
           <div class="upload-hint">PNG, JPG, SVG, WebP — max 4 MB</div>
@@ -131,108 +131,140 @@ import { RegionManager } from './region-manager';
           </div>
         </div>
 
-        <!-- Canvas area -->
-        <div class="canvas-area">
-          <div
-            class="canvas-inner"
-            [style.aspect-ratio]="imageAspectRatio()"
-            (pointerdown)="onPointerDown($event)"
-            (pointermove)="onPointerMove($event)"
-            (pointerup)="onPointerUp($event)"
-            (pointerleave)="onPointerUp($event)"
-          >
-            <img
-              [src]="imageData()"
-              alt="Designer canvas"
-              class="canvas-image"
-              draggable="false"
-            >
-
-          <!-- Existing regions -->
-          @for (region of regions(); track region.id) {
+        <div class="main-area">
+          <!-- Canvas area -->
+          <div class="canvas-area">
             <div
-              class="region"
-              [class.circle]="region.shape === 'circle'"
-              [class.rectangle]="region.shape === 'rectangle'"
-              [class.dot]="region.shape === 'dot'"
-              [class.selected]="selectedRegionId() === region.id"
-              [class.mapped]="!!region.mappedOption"
-              [class.unmapped]="!region.mappedOption"
-              [style.left.%]="region.shape === 'dot' ? region.x : region.x - region.width / 2"
-              [style.top.%]="region.shape === 'dot' ? region.y : region.y - region.height / 2"
-              [style.width.%]="region.shape === 'dot' ? null : region.width"
-              [style.height.%]="region.shape === 'dot' ? null : region.height"
-              [attr.data-region-id]="region.id"
+              class="canvas-inner"
+              [style.aspect-ratio]="imageAspectRatio()"
+              (pointerdown)="onPointerDown($event)"
+              (pointermove)="onPointerMove($event)"
+              (pointerup)="onPointerUp($event)"
+              (pointerleave)="onPointerUp($event)"
             >
-              <span class="region-tooltip">{{ region.mappedOption || 'Unmapped' }}</span>
+              <img
+                [src]="imageData()"
+                alt="Designer canvas"
+                class="canvas-image"
+                draggable="false"
+              >
 
-              <!-- Resize handles when selected -->
-              @if (selectedRegionId() === region.id) {
-                @for (handle of canvas.getHandles(region); track handle) {
-                  <div
-                    class="resize-handle"
-                    [class]="'handle-' + handle"
-                    [attr.data-handle]="handle"
-                  ></div>
-                }
+              <!-- Existing regions -->
+              @for (region of regions(); track region.id) {
+                <div
+                  class="region"
+                  [class.circle]="region.shape === 'circle'"
+                  [class.rectangle]="region.shape === 'rectangle'"
+                  [class.dot]="region.shape === 'dot'"
+                  [class.selected]="selectedRegionId() === region.id"
+                  [class.mapped]="!!region.mappedOption"
+                  [class.unmapped]="!region.mappedOption"
+                  [class.highlighted]="hoveredOption() && region.mappedOption === hoveredOption()"
+                  [style.left.%]="region.shape === 'dot' ? region.x : region.x - region.width / 2"
+                  [style.top.%]="region.shape === 'dot' ? region.y : region.y - region.height / 2"
+                  [style.width.%]="region.shape === 'dot' ? null : region.width"
+                  [style.height.%]="region.shape === 'dot' ? null : region.height"
+                  [attr.data-region-id]="region.id"
+                >
+                  <span class="region-tooltip">{{ region.mappedOption || 'Unmapped' }}</span>
+
+                  <!-- Resize handles when selected -->
+                  @if (selectedRegionId() === region.id) {
+                    @for (handle of canvas.getHandles(region); track handle) {
+                      <div
+                        class="resize-handle"
+                        [class]="'handle-' + handle"
+                        [attr.data-handle]="handle"
+                      ></div>
+                    }
+                  }
+                </div>
+              }
+
+              <!-- Drawing preview (transient shape while dragging) -->
+              @if (drawingPreview(); as preview) {
+                <div
+                  class="region preview"
+                  [class.circle]="preview.shape === 'circle'"
+                  [class.rectangle]="preview.shape === 'rectangle'"
+                  [style.left.%]="preview.x! - preview.width! / 2"
+                  [style.top.%]="preview.y! - preview.height! / 2"
+                  [style.width.%]="preview.width"
+                  [style.height.%]="preview.height"
+                ></div>
               }
             </div>
-          }
-
-          <!-- Drawing preview (transient shape while dragging) -->
-          @if (drawingPreview(); as preview) {
-            <div
-              class="region preview"
-              [class.circle]="preview.shape === 'circle'"
-              [class.rectangle]="preview.shape === 'rectangle'"
-              [style.left.%]="preview.x! - preview.width! / 2"
-              [style.top.%]="preview.y! - preview.height! / 2"
-              [style.width.%]="preview.width"
-              [style.height.%]="preview.height"
-            ></div>
-          }
           </div>
-        </div>
 
-        <!-- ── Step 3: Option Mapping Panel ─────────────────────────── -->
-        <div class="mapping-panel">
-          <div class="mapping-content">
-            @if (selectedRegion(); as region) {
-              <div class="mapping-title">Map to option:</div>
-              <div class="mapping-options">
-                @for (opt of availableOptions(); track opt) {
-                  <button
-                    class="mapping-option"
-                    [class.active]="region.mappedOption === opt"
-                    [class.taken]="regionMgr.isMappedToOther(opt, region.id)"
-                    (click)="regionMgr.mapOptionToRegion(opt)"
-                    type="button"
-                  >
-                    {{ opt }}
-                    @if (regionMgr.isMappedToOther(opt, region.id)) {
-                      <span class="taken-badge">in use</span>
-                    }
-                  </button>
-                }
-                @if (region.mappedOption) {
-                  <button
-                    class="mapping-option clear"
-                    (click)="regionMgr.mapOptionToRegion('')"
-                    type="button"
-                  >
-                    Clear mapping
+          <!-- ── Right side: Option Mapping Panel ──────────────────── -->
+          <div class="mapping-panel">
+            <div class="mapping-title">Map to option:</div>
+            @if (!selectedRegion()) {
+              <div class="mapping-hint">Select a region to map it to an option</div>
+            }
+            @if (availableOptions().length > 10) {
+              <div class="mapping-search">
+                <input
+                  class="mapping-search-input"
+                  type="text"
+                  placeholder="Search options..."
+                  [value]="searchQuery()"
+                  (input)="searchQuery.set($any($event.target).value)"
+                />
+                @if (searchQuery()) {
+                  <button class="mapping-search-clear" (click)="searchQuery.set('')" type="button">
+                    <svg viewBox="0 0 10 10" fill="none">
+                      <path d="M2 2L8 8M8 2L2 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
                   </button>
                 }
               </div>
-            } @else {
-              <div class="mapping-hint">Select a region to map it to an option</div>
             }
-          </div>
-          <div class="mapping-status">
-            <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
-            @if (unmappedCount() > 0) {
-              <span class="warning">{{ unmappedCount() }} unmapped</span>
+            <div class="mapping-content">
+              <div class="mapping-options">
+                @for (opt of filteredOptions(); track opt) {
+                  @if (selectedRegion(); as region) {
+                    <button
+                      class="mapping-option"
+                      [class.active]="region.mappedOption === opt"
+                      [class.taken]="regionMgr.isMappedToOther(opt, region.id)"
+                      (click)="regionMgr.mapOptionToRegion(opt)"
+                      (mouseenter)="hoveredOption.set(opt)"
+                      (mouseleave)="hoveredOption.set(null)"
+                      type="button"
+                    >
+                      {{ opt }}
+                      @if (regionMgr.isMappedToOther(opt, region.id)) {
+                        <span class="taken-badge">in use</span>
+                      }
+                    </button>
+                  } @else {
+                    <div
+                      class="mapping-option no-region"
+                      (mouseenter)="hoveredOption.set(opt)"
+                      (mouseleave)="hoveredOption.set(null)"
+                    >{{ opt }}</div>
+                  }
+                }
+              </div>
+            </div>
+            @if (selectedRegion(); as region) {
+              @if (region.mappedOption) {
+                <button
+                  class="mapping-clear-btn"
+                  (click)="regionMgr.mapOptionToRegion('')"
+                  type="button"
+                >
+                  Clear mapping
+                </button>
+              }
             }
+            <div class="mapping-status">
+              <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
+              @if (unmappedCount() > 0) {
+                <span class="warning">{{ unmappedCount() }} unmapped</span>
+              }
+            </div>
           </div>
         </div>
       }
@@ -244,8 +276,7 @@ import { RegionManager } from './region-manager';
         display: block;
         width: 100%;
         height: 100%;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-          Helvetica, Arial, sans-serif;
+        font-family: "Roboto", Verdana, Arial, serif;
       }
 
       .designer {
@@ -253,8 +284,8 @@ import { RegionManager } from './region-manager';
         flex-direction: column;
         gap: 12px;
         padding: 12px;
-        height: 100%;
         box-sizing: border-box;
+        height: 100%;
         overflow: hidden;
       }
 
@@ -268,20 +299,20 @@ import { RegionManager } from './region-manager';
         padding: 48px 24px;
         border: 2px dashed #cbd5e1;
         border-radius: 12px;
-        background: #f8fafc;
+        background: #F4F6F9;
         cursor: pointer;
         transition: all 0.2s ease;
         height: 100%;
       }
 
       .upload-zone:hover {
-        border-color: #93c5fd;
-        background: #eff6ff;
+        border-color: #009BF4;
+        background: #e3f3fd;
       }
 
       .upload-zone.drag-over {
-        border-color: #3b82f6;
-        background: #dbeafe;
+        border-color: #009BF4;
+        background: #bae0fb;
       }
 
       .upload-icon {
@@ -292,12 +323,12 @@ import { RegionManager } from './region-manager';
       .upload-title {
         font-size: 15px;
         font-weight: 600;
-        color: #334155;
+        color: #212B36;
       }
 
       .upload-hint {
         font-size: 12px;
-        color: #94a3b8;
+        color: #A8B1BA;
       }
 
 
@@ -324,10 +355,10 @@ import { RegionManager } from './region-manager';
         justify-content: center;
         width: 36px;
         height: 36px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border: 1px solid #E1E1E1;
+        border-radius: 6px;
         background: #ffffff;
-        color: #475569;
+        color: #455A64;
         cursor: pointer;
         transition: all 0.15s ease;
         padding: 0;
@@ -339,22 +370,22 @@ import { RegionManager } from './region-manager';
       }
 
       .tool-btn:hover {
-        border-color: #93c5fd;
-        background: #eff6ff;
-        color: #1d4ed8;
+        border-color: #009BF4;
+        background: #e3f3fd;
+        color: #009BF4;
       }
 
       .tool-btn.active {
-        border-color: #3b82f6;
-        background: #3b82f6;
+        border-color: #009BF4;
+        background: #009BF4;
         color: white;
-        box-shadow: 0 1px 3px rgba(59, 130, 246, 0.4);
+        box-shadow: 0 1px 3px rgba(0, 155, 244, 0.4);
       }
 
       .tool-btn.danger:hover {
         border-color: #fca5a5;
         background: #fef2f2;
-        color: #dc2626;
+        color: #EC4D4D;
       }
 
       .tool-btn.disabled {
@@ -394,7 +425,7 @@ import { RegionManager } from './region-manager';
       .save-warning {
         font-size: 11px;
         font-weight: 600;
-        color: #f59e0b;
+        color: #FFA000;
         white-space: nowrap;
       }
 
@@ -405,9 +436,9 @@ import { RegionManager } from './region-manager';
       }
 
       .action-btn.save-confirm {
-        background: #f59e0b;
+        background: #FFA000;
         color: #ffffff;
-        border: 1px solid #f59e0b;
+        border: 1px solid #FFA000;
       }
 
       .action-btn.save-confirm:hover {
@@ -417,17 +448,24 @@ import { RegionManager } from './region-manager';
       .action-btn.save-cancel {
         background: transparent;
         color: #64748b;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E1E1E1;
       }
 
       .action-btn.save-cancel:hover {
-        background: #f1f5f9;
+        background: #ECECEC;
       }
 
 
-      .canvas-area {
+      .main-area {
+        position: relative;
         flex: 1;
         min-height: 0;
+        overflow: hidden;
+      }
+
+      .canvas-area {
+        margin-right: 240px;
+        height: 100%;
         display: flex;
         align-items: flex-start;
         justify-content: center;
@@ -439,8 +477,8 @@ import { RegionManager } from './region-manager';
         max-height: 100%;
         border-radius: 10px;
         overflow: hidden;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
+        background: #ECECEC;
+        border: 1px solid #E1E1E1;
         user-select: none;
         touch-action: none;
         cursor: crosshair;
@@ -448,9 +486,11 @@ import { RegionManager } from './region-manager';
 
       .canvas-image {
         width: 100%;
-        height: 100%;
+        height: auto;
+        max-height: 100%;
         display: block;
         pointer-events: none;
+        object-fit: contain;
       }
 
 
@@ -496,11 +536,14 @@ import { RegionManager } from './region-manager';
       .region.dot.unmapped { background: rgba(245, 158, 11, 0.9); }
       .region.selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); outline: 2px solid rgba(59, 130, 246, 0.4); outline-offset: -1px; z-index: 10; }
       .region.mapped.selected { border-color: rgba(34, 197, 94, 0.9); background: rgba(34, 197, 94, 0.2); outline-color: rgba(34, 197, 94, 0.4); }
-      .region.unmapped.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); outline-color: rgba(245, 158, 11, 0.4); }
+      .region.unmapped.selected { border-color: #FFA000; background: rgba(245, 158, 11, 0.2); outline-color: rgba(245, 158, 11, 0.4); }
       .region.dot.selected, .region.dot.mapped.selected { outline: none; }
       .region.dot.selected { background: rgba(229, 57, 53, 0.9); box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.4); }
       .region.dot.mapped.selected { background: rgba(34, 197, 94, 0.9); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4); }
       .region.preview { border-style: dashed; border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.08); z-index: 20; }
+      .region.highlighted { border-color: #009BF4; background: rgba(0, 155, 244, 0.25); z-index: 8; }
+      .region.dot.highlighted { background: #009BF4; box-shadow: 0 0 0 4px rgba(0, 155, 244, 0.3); }
+      .region.highlighted .region-tooltip { opacity: 1; visibility: visible; }
 
       .region-tooltip {
         position: absolute;
@@ -510,7 +553,7 @@ import { RegionManager } from './region-manager';
         margin-bottom: 6px;
         font-size: 11px;
         font-weight: 600;
-        color: #f1f5f9;
+        color: #ECECEC;
         background: rgba(15, 23, 42, 0.92);
         padding: 4px 10px;
         border-radius: 6px;
@@ -563,64 +606,102 @@ import { RegionManager } from './region-manager';
 
 
       .mapping-panel {
-        flex: 0 0 auto;
-        background: #fff;
-        border-top: 1px solid #e2e8f0;
-        padding: 10px 12px;
-        height: 80px;
-        overflow-y: auto;
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 240px;
+        background: #F4F6F9;
+        border-left: 1px solid #E1E1E1;
+        padding: 10px 0;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        overflow: hidden;
       }
-      .mapping-content { flex: 1; min-height: 0; }
-      .mapping-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-      .mapping-hint { font-size: 12px; color: #94a3b8; text-align: center; padding: 4px 0; }
-      .mapping-options { display: flex; flex-wrap: wrap; gap: 6px; }
+      .mapping-content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+      .mapping-title { font-size: 11px; font-weight: 700; color: #455A64; padding: 0 12px 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .mapping-hint { font-size: 12px; color: #A8B1BA; text-align: center; padding: 8px 12px 4px; }
+      .mapping-search { padding: 6px 8px 2px; position: relative; }
+      .mapping-search-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 4px 24px 4px 8px;
+        font-size: 11px;
+        border: 1px solid #E1E1E1;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #212B36;
+        outline: none;
+        transition: border-color 0.1s ease;
+      }
+      .mapping-search-input:focus { border-color: #009BF4; }
+      .mapping-search-clear {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        padding: 0;
+        border: none;
+        background: #A8B1BA;
+        color: #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mapping-search-clear svg { width: 8px; height: 8px; }
+      .mapping-search-clear:hover { background: #64748b; }
+      .mapping-options { display: flex; flex-direction: column; }
       .mapping-option {
-        padding: 6px 14px;
-        border: 2px solid #e2e8f0;
-        border-radius: 50px;
-        background: #f8fafc;
-        color: #475569;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 5px 12px;
+        border: none;
+        background: transparent;
+        color: #455A64;
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background 0.1s ease;
+        text-align: left;
+        word-break: break-word;
+        box-sizing: border-box;
       }
-      .mapping-option:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
-      .mapping-option.active { border-color: #3b82f6; background: #3b82f6; color: white; font-weight: 600; }
+      .mapping-option:hover { background: #e3f3fd; color: #009BF4; }
+      .mapping-option.active { background: #e3f3fd; color: #009BF4; font-weight: 600; border-left: 3px solid #009BF4; padding-left: 9px; }
+      .mapping-option.no-region { cursor: default; opacity: 0.6; pointer-events: none; }
       .mapping-option.taken { opacity: 0.5; }
       .mapping-option.taken:hover { opacity: 0.7; }
-      .mapping-option.clear {
-        border-color: #fca5a5;
-        color: #dc2626;
-        background: #fef2f2;
+      .taken-badge { font-size: 9px; font-weight: 700; color: #A8B1BA; text-transform: uppercase; margin-left: 4px; }
+      .mapping-clear-btn {
+        flex-shrink: 0;
+        width: 100%;
+        padding: 6px 12px;
+        border: none;
+        border-top: 1px solid #E1E1E1;
+        background: transparent;
+        color: #EC4D4D;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
       }
-
-      .mapping-option.clear:hover {
-        background: #fee2e2;
-      }
-
-      .taken-badge {
-        font-size: 9px;
-        font-weight: 700;
-        color: #94a3b8;
-        text-transform: uppercase;
-        margin-left: 4px;
-      }
+      .mapping-clear-btn:hover { background: #fee2e2; }
 
       .mapping-status {
+        flex-shrink: 0;
         display: flex;
         gap: 12px;
-        padding-top: 6px;
-        border-top: 1px solid #f1f5f9;
-        margin-top: 6px;
+        padding: 6px 12px 0;
+        border-top: 1px solid #E1E1E1;
       }
-
       .mapping-status .region-count, .mapping-status .warning { font-size: 11px; font-weight: 600; }
-      .mapping-status .region-count { color: #3b82f6; }
-      .mapping-status .warning { color: #f59e0b; }
+      .mapping-status .region-count { color: #009BF4; }
+      .mapping-status .warning { color: #FFA000; }
 
 
       @media (prefers-reduced-motion: reduce) {
@@ -675,6 +756,16 @@ export class CustomImageMapDesignerComponent {
   readonly unmappedCount = computed(() =>
     this.regions().filter(r => !r.mappedOption).length,
   );
+
+  readonly searchQuery = signal<string>('');
+  readonly hoveredOption = signal<string | null>(null);
+
+  readonly filteredOptions = computed<string[]>(() => {
+    const opts = this.availableOptions();
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return opts;
+    return opts.filter(o => o.toLowerCase().includes(q));
+  });
 
   // ── Helper instances (exposed for direct template binding) ───────
 
@@ -810,6 +901,9 @@ export class CustomImageMapDesignerComponent {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
 
+    const origin = event.composedPath()[0] as HTMLElement;
+    const tag = origin?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (this.selectedRegionId()) {
         event.preventDefault();
