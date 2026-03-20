@@ -315,7 +315,11 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
 
       .readonly .hotspot {
         cursor: default;
+      }
+
+      .readonly .chip {
         pointer-events: none;
+        cursor: default;
       }
 
       /* ── View panel (custom image map mode) ─────────────────────────── */
@@ -500,7 +504,6 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
 
       .readonly .region-hotspot {
         cursor: default;
-        pointer-events: none;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -651,9 +654,9 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
 
   onPartClick(partName: string): void {
 
+    if (this.isReadOnly()) return;
     const canonical = this.resolveCanonical(partName);
     if (canonical === null) return;
-
     this.onToggle(canonical);
   }
 
@@ -671,9 +674,9 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
 
   onRegionClick(region: ImageMapRegion): void {
 
+    if (this.isReadOnly()) return;
     const canonical = this.resolveCanonical(region.mappedOption);
     if (canonical === null) return;
-
     this.onToggle(canonical);
   }
 

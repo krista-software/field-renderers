@@ -15,7 +15,6 @@ type DragMode = 'idle' | 'drawing' | 'moving' | 'resizing';
 export type HandlePosition = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 
 export const HANDLE_POSITIONS: HandlePosition[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
-export const CIRCLE_HANDLES: HandlePosition[] = ['n', 'e', 's', 'w'];
 
 /**
  * Encapsulates the pointer event state machine for draw, move, and resize operations
@@ -154,7 +153,7 @@ export class CanvasInteraction {
   getHandles(region: ImageMapRegion): HandlePosition[] {
 
     if (region.shape === 'dot') return [];
-    return region.shape === 'rectangle' ? HANDLE_POSITIONS : CIRCLE_HANDLES;
+    return HANDLE_POSITIONS;
   }
 
   private handleDrawingMove(pct: { x: number; y: number }): void {
@@ -165,14 +164,6 @@ export class CanvasInteraction {
 
     let width = Math.abs(pct.x - startX);
     let height = Math.abs(pct.y - startY);
-
-    if (tool === 'circle') {
-
-      // Force square bounding box for circles
-      const size = Math.max(width, height);
-      width = size;
-      height = size;
-    }
 
     const cx = (startX + pct.x) / 2;
     const cy = (startY + pct.y) / 2;
@@ -247,21 +238,6 @@ export class CanvasInteraction {
     if (handle.includes('e')) newRight = pct.x;
     if (handle.includes('n')) newTop = pct.y;
     if (handle.includes('s')) newBottom = pct.y;
-
-    // For circle, keep aspect ratio (force to square) using the dragged axis
-    if (snap.shape === 'circle') {
-
-      const w = Math.abs(newRight - newLeft);
-      const h = Math.abs(newBottom - newTop);
-      // Use the dimension of the axis being dragged, not the max
-      const size = (handle === 'e' || handle === 'w') ? w : h;
-
-      if (handle.includes('w')) newLeft = newRight - size;
-      else newRight = newLeft + size;
-
-      if (handle.includes('n')) newTop = newBottom - size;
-      else newBottom = newTop + size;
-    }
 
     // Ensure correct order (no negative sizes)
     if (newLeft > newRight) [newLeft, newRight] = [newRight, newLeft];

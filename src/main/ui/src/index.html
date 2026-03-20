@@ -134,14 +134,6 @@
     <pick-many-body-image-renderer id="bodyPartsImage"></pick-many-body-image-renderer>
   </div>
 
-  <!-- Car Damage — Image Overlay -->
-  <div class="form-section">
-    <h3>Vehicle Damage — Damage Location</h3>
-    <div class="subtitle">Click on the red dots to select areas of vehicle damage</div>
-    <pick-many-car-image-renderer id="carDamage"></pick-many-car-image-renderer>
-  </div>
-
-
   <!-- Custom Image Map — Designer + Runtime Renderer -->
   <div class="form-section">
     <h3>Custom Image Map — Designer</h3>
@@ -252,31 +244,6 @@
       },
     };
 
-    const carDamageField = {
-      fieldId: 'carDamage',
-      attrs: {
-        options: [
-          // Front view
-          'Front Bumper', 'Hood', 'Windshield',
-          'Left Headlight', 'Right Headlight',
-          'Grille', 'Left Front Fender', 'Right Front Fender',
-          // Rear view
-          'Rear Bumper', 'Trunk', 'Rear Windshield',
-          'Left Tail Light', 'Right Tail Light', 'Rear License Plate',
-          // Left side view
-          'Left Front Door', 'Left Rear Door', 'Left Side Mirror',
-          'Left Front Wheel', 'Left Rear Wheel',
-          'Left Rocker Panel', 'Left Quarter Panel',
-          // Right side view
-          'Right Front Door', 'Right Rear Door', 'Right Side Mirror',
-          'Right Front Wheel', 'Right Rear Wheel',
-          'Right Rocker Panel', 'Right Quarter Panel',
-          // Top view
-          'Roof', 'Sunroof',
-        ],
-      },
-    };
-
     const bodyPartsField = {
       fieldId: 'bodyParts',
       attrs: {
@@ -357,21 +324,30 @@
       bodyImg.field = bodyPartsField;
     });
 
-    customElements.whenDefined('pick-many-car-image-renderer').then(() => {
-      const carDmg = document.getElementById('carDamage');
-      carDmg.field = carDamageField;
-    });
-
     // ── Wire up Custom Image Map designer + renderer ──────
     customElements.whenDefined('custom-image-map-designer').then(() => {
       const designer = document.getElementById('imageMapDesigner');
       designer.field = customImageMapField;
 
+      // Simulate media upload in dev mode: read file as data URL and set mediaResult
+      designer.addEventListener('image-map-file-selected', (e) => {
+        const file = e.detail.file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          designer.mediaResult = { mediaId: 'dev-' + Date.now(), imageUrl: dataUrl };
+        };
+        reader.readAsDataURL(file);
+      });
+
       designer.addEventListener('image-map-designer-save', (e) => {
         const config = e.detail;
         const updatedField = {
           ...customImageMapField,
-          attrs: { ...customImageMapField.attrs, imageMapConfig: config },
+          attrs: {
+            ...customImageMapField.attrs,
+            supportingAttributes: { imageMapConfig: config },
+          },
         };
         const renderer = document.getElementById('customImageMap');
         if (renderer) {

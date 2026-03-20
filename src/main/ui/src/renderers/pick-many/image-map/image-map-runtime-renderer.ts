@@ -394,7 +394,11 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
 
       .readonly .region-hotspot {
         cursor: default;
+      }
+
+      .readonly .chip {
         pointer-events: none;
+        cursor: default;
       }
 
       /* ── Reduced motion ─────────────────────────────────────────── */
@@ -503,9 +507,9 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
 
   onRegionClick(region: ImageMapRegion): void {
 
+    if (this.isReadOnly()) return;
     const canonical = this.resolveCanonical(region.mappedOption);
     if (canonical === null) return;
-
     this.onToggle(canonical);
   }
 

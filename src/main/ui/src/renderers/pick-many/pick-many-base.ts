@@ -5,7 +5,7 @@ import { BaseRenderer } from '../base-renderer';
  * Abstract base for all pick-many image/hotspot renderers.
  *
  * Consolidates the four methods that are identical across
- * PickManyBodyRenderer, PickManyBodyImageRenderer, PickManyCarImageRenderer,
+ * PickManyBodyRenderer, PickManyBodyImageRenderer, CustomImageMapRenderer,
  * and CustomImageMapRenderer so each subclass carries only its own logic.
  */
 @Directive()

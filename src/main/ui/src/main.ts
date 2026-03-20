@@ -22,7 +22,6 @@ import { PickManyToggleRendererComponent } from './renderers/pick-many/pick-many
 import { PickManyIconRendererComponent } from './renderers/pick-many/pick-many-icon-renderer';
 import { PickManyBodyRendererComponent } from './renderers/pick-many/pick-many-body-renderer';
 import { PickManyBodyImageRendererComponent } from './renderers/pick-many/pick-many-body-image-renderer';
-import { PickManyCarImageRendererComponent } from './renderers/pick-many/pick-many-car-image-renderer';
 import { CustomImageMapDesignerComponent } from './renderers/pick-many/image-map/image-map-designer';
 import { CustomImageMapRendererComponent } from './renderers/pick-many/image-map/image-map-runtime-renderer';
 
@@ -92,7 +91,6 @@ export interface ComponentRegistryEntry {
   register('pick-many-icon-renderer', {renderer: PickManyIconRendererComponent}, Type.CHECKBOXES_FIELD, 'Icon Tiles');
   register('pick-many-body-renderer', {renderer: PickManyBodyRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Map');
   register('pick-many-body-image-renderer', {renderer: PickManyBodyImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Body Image Map');
-  register('pick-many-car-image-renderer', {renderer: PickManyCarImageRendererComponent}, Type.CHECKBOXES_FIELD, 'Car Image Map');
   register('custom-image-map-renderer', {renderer: CustomImageMapRendererComponent, authoring: CustomImageMapDesignerComponent}, Type.CHECKBOXES_FIELD, 'Custom Image Map');
 
   // ── Designer (not in manifest — exposed via createDesigner API) ──

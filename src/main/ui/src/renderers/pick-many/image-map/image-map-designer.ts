@@ -164,9 +164,6 @@ import { RegionManager } from './region-manager';
               [style.height.%]="region.shape === 'dot' ? null : region.height"
               [attr.data-region-id]="region.id"
             >
-              @if (region.shape !== 'dot') {
-                <span class="region-label">{{ region.mappedOption || '?' }}</span>
-              }
               <span class="region-tooltip">{{ region.mappedOption || 'Unmapped' }}</span>
 
               <!-- Resize handles when selected -->
@@ -491,7 +488,7 @@ import { RegionManager } from './region-manager';
         transform: translate(-50%, -50%);
         filter: none;
       }
-      .region.dot .region-label { display: none; }
+
       .region.mapped { border-color: rgba(34, 197, 94, 0.85); background: rgba(34, 197, 94, 0.15); }
       .region.unmapped { border-color: rgba(245, 158, 11, 0.7); background: rgba(245, 158, 11, 0.12); }
       .region.dot.mapped, .region.dot.unmapped { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
@@ -504,22 +501,6 @@ import { RegionManager } from './region-manager';
       .region.dot.selected { background: rgba(229, 57, 53, 0.9); box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.4); }
       .region.dot.mapped.selected { background: rgba(34, 197, 94, 0.9); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4); }
       .region.preview { border-style: dashed; border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.08); z-index: 20; }
-
-      .region-label {
-        font-size: 10px;
-        font-weight: 700;
-        color: #1e293b;
-        background: rgba(255, 255, 255, 0.95);
-        padding: 2px 8px;
-        border-radius: 4px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 90%;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-        pointer-events: none;
-      }
 
       .region-tooltip {
         position: absolute;
