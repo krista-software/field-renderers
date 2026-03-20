@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, signal, computed } from '@angular/core';
+import { Component, ViewEncapsulation, signal, computed, effect } from '@angular/core';
 import { PickManyBaseRenderer } from './pick-many-base';
 import { BODY_FRONT_PNG } from './body-image-assets';
 import {
@@ -97,12 +97,18 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
         <!-- ── Custom image map mode ────────────────────────── -->
         @if (customImageUrl(); as url) {
           <div class="view-panel">
-            <div class="view-container">
+            <div class="view-container" [style.aspect-ratio]="imageMapConfig()?.imageAspectRatio ?? 'auto'">
+              @if (imageLoading()) {
+                <div class="skeleton-placeholder"></div>
+              }
               <img
                 [src]="url"
                 alt="Custom image map"
                 class="map-image"
+                [class.loading]="imageLoading()"
                 draggable="false"
+                (load)="onImageLoaded()"
+                (error)="onImageLoaded()"
               >
 
               <!-- ── Region overlays ──────────────────────────── -->
@@ -111,12 +117,13 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
                   class="region-hotspot"
                   [class.circle]="region.shape === 'circle'"
                   [class.rectangle]="region.shape === 'rectangle'"
+                  [class.dot]="region.shape === 'dot'"
                   [class.selected]="isSelected(region.mappedOption)"
                   [class.disabled]="isOptionDisabled(region.mappedOption)"
-                  [style.left.%]="region.x - region.width / 2"
-                  [style.top.%]="region.y - region.height / 2"
-                  [style.width.%]="region.width"
-                  [style.height.%]="region.height"
+                  [style.left.%]="region.shape === 'dot' ? region.x : region.x - region.width / 2"
+                  [style.top.%]="region.shape === 'dot' ? region.y : region.y - region.height / 2"
+                  [style.width.%]="region.shape === 'dot' ? null : region.width"
+                  [style.height.%]="region.shape === 'dot' ? null : region.height"
                   (click)="onRegionClick(region)"
                   (mouseenter)="onRegionMouseEnter(region)"
                   (mouseleave)="onRegionMouseLeave()"
@@ -378,6 +385,13 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
         border-radius: 4px;
       }
 
+      .region-hotspot.dot {
+        border-radius: 50%;
+        width: 18px !important;
+        height: 18px !important;
+        transform: translate(-50%, -50%);
+      }
+
       .region-hotspot::before {
         content: '';
         position: absolute;
@@ -386,7 +400,8 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
         animation: region-idle-pulse 2s ease-in-out infinite;
       }
 
-      .region-hotspot.circle::before {
+      .region-hotspot.circle::before,
+      .region-hotspot.dot::before {
         border-radius: 50%;
       }
 
@@ -504,6 +519,24 @@ const BODY_HOTSPOTS: HotspotPosition[] = [
           animation: none;
         }
       }
+
+      .skeleton-placeholder {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 8px;
+      }
+
+      .map-image.loading {
+        opacity: 0;
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
     `,
     HOTSPOT_CSS,
     TOOLTIP_CSS,
@@ -523,21 +556,16 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
   /** Parsed custom image map config from field attrs. */
   readonly imageMapConfig = computed<ImageMapConfig | null>(() => {
     const f = this.field();
-    const raw = f?.['attrs']?.imageMapConfig;
-    if (!raw) return null;
-    try {
-      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      return parsed?.regions ? parsed : null;
-    } catch {
-      return null;
-    }
+    const raw = f?.['attrs']?.supportingAttributes?.imageMapConfig;
+    if (!raw || !raw.regions || !raw.imageUrl) return null;
+    return raw as ImageMapConfig;
   });
 
   /** Whether we're in custom image map mode. */
   readonly isCustomMode = computed<boolean>(() => !!this.imageMapConfig());
 
   /** Image URL from the custom config. */
-  readonly customImageUrl = computed<string | null>(() => this.imageMapConfig()?.imageData ?? null);
+  readonly customImageUrl = computed<string | null>(() => this.imageMapConfig()?.imageUrl ?? null);
 
   /**
    * Active regions from custom config — only those whose mappedOption is in
@@ -553,9 +581,22 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
   /** The currently hovered region in custom image map mode. */
   readonly hoveredRegion = signal<ImageMapRegion | null>(null);
 
+  readonly imageLoading = signal<boolean>(false);
+
   constructor() {
 
     super();
+    effect(() => {
+
+      if (this.imageMapConfig()) {
+        this.imageLoading.set(true);
+      }
+    });
+  }
+
+  onImageLoaded(): void {
+
+    this.imageLoading.set(false);
   }
 
   // ── Image URL (default mode) ──────────────────────────────────────

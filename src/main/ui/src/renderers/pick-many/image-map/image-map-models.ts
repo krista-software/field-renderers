@@ -6,7 +6,7 @@
  */
 
 /** Shape type for a custom image map region. */
-export type ImageMapShapeType = 'circle' | 'rectangle';
+export type ImageMapShapeType = 'circle' | 'rectangle' | 'dot';
 
 /**
  * A single selectable region drawn on the image.
@@ -39,17 +39,14 @@ export interface ImageMapRegion {
   mappedOption: string;
 }
 
-/**
- * Complete configuration for a custom image map.
- * Stored in `field.attrs.imageMapConfig`.
- */
+/** Image map configuration using a MediaStore URL reference. */
 export interface ImageMapConfig {
 
-  /** Schema version for forward compatibility. */
-  version: 1;
+  /** Publicly accessible URL returned by the MediaStore after upload. */
+  imageUrl: string;
 
-  /** Base64 data URI of the uploaded image. */
-  imageData: string;
+  /** Opaque identifier used to reference the stored media asset. */
+  mediaId: string;
 
   /** Natural width / height ratio of the original image. */
   imageAspectRatio: number;

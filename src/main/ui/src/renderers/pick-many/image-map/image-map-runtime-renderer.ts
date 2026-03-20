@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, signal, computed } from '@angular/core';
+import { Component, ViewEncapsulation, signal, computed, effect } from '@angular/core';
 import { PickManyBaseRenderer } from '../pick-many-base';
 import { ImageMapConfig, ImageMapRegion } from './image-map-models';
 import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
@@ -27,12 +27,18 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
       @if (imageUrl(); as url) {
 
         <div class="view-panel">
-          <div class="view-container">
+          <div class="view-container" [style.aspect-ratio]="config()?.imageAspectRatio ?? 'auto'">
+            @if (imageLoading()) {
+              <div class="skeleton-placeholder"></div>
+            }
             <img
               [src]="url"
               alt="Custom image map"
               class="map-image"
+              [class.loading]="imageLoading()"
               draggable="false"
+              (load)="onImageLoaded()"
+              (error)="onImageLoaded()"
             >
 
             <!-- ── Region overlays ──────────────────────────────── -->
@@ -41,12 +47,13 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
                 class="region-hotspot"
                 [class.circle]="region.shape === 'circle'"
                 [class.rectangle]="region.shape === 'rectangle'"
+                [class.dot]="region.shape === 'dot'"
                 [class.selected]="isSelected(region.mappedOption)"
                 [class.disabled]="isOptionDisabled(region.mappedOption)"
-                [style.left.%]="region.x - region.width / 2"
-                [style.top.%]="region.y - region.height / 2"
-                [style.width.%]="region.width"
-                [style.height.%]="region.height"
+                [style.left.%]="region.shape === 'dot' ? region.x : region.x - region.width / 2"
+                [style.top.%]="region.shape === 'dot' ? region.y : region.y - region.height / 2"
+                [style.width.%]="region.shape === 'dot' ? null : region.width"
+                [style.height.%]="region.shape === 'dot' ? null : region.height"
                 (click)="onRegionClick(region)"
                 (mouseenter)="onMouseEnter(region)"
                 (mouseleave)="onMouseLeave()"
@@ -228,6 +235,13 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
         border-radius: 4px;
       }
 
+      .region-hotspot.dot {
+        border-radius: 50%;
+        width: 18px !important;
+        height: 18px !important;
+        transform: translate(-50%, -50%);
+      }
+
       /* Pulsing ring to draw attention */
       .region-hotspot::before {
         content: '';
@@ -237,7 +251,8 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
         animation: idle-pulse 2s ease-in-out infinite;
       }
 
-      .region-hotspot.circle::before {
+      .region-hotspot.circle::before,
+      .region-hotspot.dot::before {
         border-radius: 50%;
       }
 
@@ -404,6 +419,24 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
           animation: none;
         }
       }
+
+      .skeleton-placeholder {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 8px;
+      }
+
+      .map-image.loading {
+        opacity: 0;
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
     `,
     FALLBACK_CHIPS_CSS,
     SUMMARY_PANEL_CSS,
@@ -414,22 +447,19 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
   /** The currently hovered region (for tooltip display). */
   readonly hoveredRegion = signal<ImageMapRegion | null>(null);
 
+  readonly imageLoading = signal<boolean>(false);
+
   /** Parsed image map configuration from field attrs. */
   readonly config = computed<ImageMapConfig | null>(() => {
 
     const f = this.field();
-    const raw = f?.['attrs']?.imageMapConfig;
-    if (!raw) return null;
-    try {
-      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      return parsed?.regions ? parsed : null;
-    } catch {
-      return null;
-    }
+    const raw = f?.['attrs']?.supportingAttributes?.imageMapConfig;
+    if (!raw || !raw.regions || !raw.imageUrl) return null;
+    return raw as ImageMapConfig;
   });
 
   /** Image URL from the config. */
-  readonly imageUrl = computed<string | null>(() => this.config()?.imageData ?? null);
+  readonly imageUrl = computed<string | null>(() => this.config()?.imageUrl ?? null);
 
   /**
    * Active regions: only regions whose mappedOption is in the field's options list.
@@ -447,6 +477,17 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
   constructor() {
 
     super();
+    effect(() => {
+
+      if (this.config()) {
+        this.imageLoading.set(true);
+      }
+    });
+  }
+
+  onImageLoaded(): void {
+
+    this.imageLoading.set(false);
   }
 
   // ── Fallback options ─────────────────────────────────────────────

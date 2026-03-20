@@ -72,35 +72,20 @@ import { RegionManager } from './region-manager';
         <!-- Toolbar -->
         <div class="toolbar">
           <div class="tool-group">
-            <button
-              class="tool-btn"
-              [class.active]="activeTool() === 'select'"
-              (click)="activeTool.set('select')"
-              title="Select / Move"
-              type="button"
-            >
+            <button class="tool-btn" [class.active]="activeTool() === 'dot'"
+                    (click)="toggleTool('dot')" title="Place Dot" type="button">
               <svg viewBox="0 0 20 20" fill="none">
-                <path d="M4 2L4 16L8 12L12 18L14 17L10 11L15 11L4 2Z" fill="currentColor"/>
+                <circle cx="10" cy="10" r="3" fill="currentColor"/>
               </svg>
             </button>
-            <button
-              class="tool-btn"
-              [class.active]="activeTool() === 'circle'"
-              (click)="activeTool.set('circle')"
-              title="Draw Circle"
-              type="button"
-            >
+            <button class="tool-btn" [class.active]="activeTool() === 'circle'"
+                    (click)="toggleTool('circle')" title="Draw Circle" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/>
               </svg>
             </button>
-            <button
-              class="tool-btn"
-              [class.active]="activeTool() === 'rectangle'"
-              (click)="activeTool.set('rectangle')"
-              title="Draw Rectangle"
-              type="button"
-            >
+            <button class="tool-btn" [class.active]="activeTool() === 'rectangle'"
+                    (click)="toggleTool('rectangle')" title="Draw Rectangle" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <rect x="3" y="4" width="14" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
               </svg>
@@ -134,26 +119,28 @@ import { RegionManager } from './region-manager';
           </div>
 
           <div class="tool-group">
-            <button class="action-btn cancel" (click)="onCancel()" type="button">Cancel</button>
-            <button class="action-btn save" (click)="onSave()" type="button">Save</button>
+            <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSave()" type="button">
+              @if (uploading()) { Uploading... } @else { Save }
+            </button>
           </div>
         </div>
 
         <!-- Canvas area -->
-        <div
-          class="canvas-area"
-          #canvasArea
-          (pointerdown)="onPointerDown($event)"
-          (pointermove)="onPointerMove($event)"
-          (pointerup)="onPointerUp($event)"
-          (pointerleave)="onPointerUp($event)"
-        >
-          <img
-            [src]="imageData()"
-            alt="Designer canvas"
-            class="canvas-image"
-            draggable="false"
+        <div class="canvas-area">
+          <div
+            class="canvas-inner"
+            [style.aspect-ratio]="imageAspectRatio()"
+            (pointerdown)="onPointerDown($event)"
+            (pointermove)="onPointerMove($event)"
+            (pointerup)="onPointerUp($event)"
+            (pointerleave)="onPointerUp($event)"
           >
+            <img
+              [src]="imageData()"
+              alt="Designer canvas"
+              class="canvas-image"
+              draggable="false"
+            >
 
           <!-- Existing regions -->
           @for (region of regions(); track region.id) {
@@ -161,13 +148,14 @@ import { RegionManager } from './region-manager';
               class="region"
               [class.circle]="region.shape === 'circle'"
               [class.rectangle]="region.shape === 'rectangle'"
+              [class.dot]="region.shape === 'dot'"
               [class.selected]="selectedRegionId() === region.id"
               [class.mapped]="!!region.mappedOption"
               [class.unmapped]="!region.mappedOption"
-              [style.left.%]="region.x - region.width / 2"
-              [style.top.%]="region.y - region.height / 2"
-              [style.width.%]="region.width"
-              [style.height.%]="region.height"
+              [style.left.%]="region.shape === 'dot' ? region.x : region.x - region.width / 2"
+              [style.top.%]="region.shape === 'dot' ? region.y : region.y - region.height / 2"
+              [style.width.%]="region.shape === 'dot' ? null : region.width"
+              [style.height.%]="region.shape === 'dot' ? null : region.height"
               [attr.data-region-id]="region.id"
             >
               <span class="region-label">{{ region.mappedOption || '?' }}</span>
@@ -197,11 +185,12 @@ import { RegionManager } from './region-manager';
               [style.height.%]="preview.height"
             ></div>
           }
+          </div>
         </div>
 
         <!-- ── Step 3: Option Mapping Panel ─────────────────────────── -->
-        @if (selectedRegion(); as region) {
-          <div class="mapping-panel">
+        <div class="mapping-panel">
+          @if (selectedRegion(); as region) {
             <div class="mapping-title">Map to option:</div>
             <div class="mapping-options">
               @for (opt of availableOptions(); track opt) {
@@ -228,8 +217,10 @@ import { RegionManager } from './region-manager';
                 </button>
               }
             </div>
-          </div>
-        }
+          } @else {
+            <div class="mapping-hint">Select a region to map it to an option</div>
+          }
+        </div>
 
         <!-- ── Region count / warnings ──────────────────────────────── -->
         <div class="status-bar">
@@ -258,8 +249,7 @@ import { RegionManager } from './region-manager';
         padding: 12px;
         height: 100%;
         box-sizing: border-box;
-        overflow-y: auto;
-        scrollbar-gutter: stable;
+        overflow: hidden;
       }
 
       /* ── Upload zone ────────────────────────────────────────────── */
@@ -382,16 +372,6 @@ import { RegionManager } from './region-manager';
         text-align: center;
       }
 
-      .action-btn.cancel {
-        background: transparent;
-        color: #009BF4;
-        border: 1px solid #009BF4;
-      }
-
-      .action-btn.cancel:hover {
-        background: rgba(0, 155, 244, 0.06);
-      }
-
       .action-btn.save {
         background: #009BF4;
         color: #ffffff;
@@ -402,10 +382,25 @@ import { RegionManager } from './region-manager';
         background: #0084d1;
       }
 
+      .action-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
       /* ── Canvas area ─────────────────────────────────────────────── */
 
       .canvas-area {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      .canvas-inner {
         position: relative;
+        max-width: 100%;
+        max-height: 100%;
         border-radius: 10px;
         overflow: hidden;
         background: #f1f5f9;
@@ -417,7 +412,7 @@ import { RegionManager } from './region-manager';
 
       .canvas-image {
         width: 100%;
-        height: auto;
+        height: 100%;
         display: block;
         pointer-events: none;
       }
@@ -435,6 +430,11 @@ import { RegionManager } from './region-manager';
         pointer-events: none;
       }
 
+      .region.selected {
+        pointer-events: auto;
+        cursor: move;
+      }
+
       .region.circle {
         border-radius: 50%;
       }
@@ -443,12 +443,34 @@ import { RegionManager } from './region-manager';
         border-radius: 3px;
       }
 
+      .region.dot {
+        border-radius: 50%;
+        border: none;
+        background: rgba(229, 57, 53, 0.7);
+        box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.3);
+        width: 14px !important;
+        height: 14px !important;
+        transform: translate(-50%, -50%);
+        margin-left: 0;
+        margin-top: 0;
+      }
+
+      .region.dot .region-label {
+        display: none;
+      }
+
       .region.selected {
         border-color: #3b82f6;
         background: rgba(59, 130, 246, 0.2);
         outline: 2px solid rgba(59, 130, 246, 0.4);
         outline-offset: -1px;
         z-index: 10;
+      }
+
+      .region.dot.selected {
+        background: rgba(229, 57, 53, 0.9);
+        box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.4);
+        outline: none;
       }
 
       .region.unmapped {
@@ -488,12 +510,14 @@ import { RegionManager } from './region-manager';
 
       .resize-handle {
         position: absolute;
-        width: 10px;
-        height: 10px;
-        background: #ffffff;
-        border: 2px solid #3b82f6;
-        border-radius: 2px;
+        width: 8px;
+        height: 8px;
+        background: #3b82f6;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
         z-index: 15;
+        box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+        pointer-events: auto;
       }
 
       .handle-nw { top: -5px; left: -5px; cursor: nw-resize; }
@@ -508,10 +532,13 @@ import { RegionManager } from './region-manager';
       /* ── Mapping panel ───────────────────────────────────────────── */
 
       .mapping-panel {
+        flex-shrink: 0;
+        flex-grow: 0;
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 12px;
+        border-top: 1px solid #e2e8f0;
+        padding: 10px 12px;
+        height: 80px;
+        overflow-y: auto;
       }
 
       .mapping-title {
@@ -521,6 +548,13 @@ import { RegionManager } from './region-manager';
         margin-bottom: 8px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+      }
+
+      .mapping-hint {
+        font-size: 12px;
+        color: #94a3b8;
+        text-align: center;
+        padding: 4px 0;
       }
 
       .mapping-options {
@@ -626,8 +660,14 @@ export class CustomImageMapDesignerComponent {
   readonly imageAspectRatio = signal<number>(1);
   readonly regions = signal<ImageMapRegion[]>([]);
   readonly selectedRegionId = signal<string | null>(null);
-  readonly activeTool = signal<'select' | 'circle' | 'rectangle'>('select');
+  readonly activeTool = signal<'select' | 'circle' | 'rectangle' | 'dot'>('dot');
   readonly drawingPreview = signal<Partial<ImageMapRegion> | null>(null);
+
+  /** Set by host to indicate upload in progress. Mapped as a custom element property. */
+  readonly uploading = input<boolean>(false);
+
+  /** Set by host after media upload completes. Mapped as a custom element property. */
+  readonly mediaResult = input<{mediaId: string; imageUrl: string} | null>(null);
 
   // ── Computed ─────────────────────────────────────────────────────
 
@@ -660,6 +700,7 @@ export class CustomImageMapDesignerComponent {
       this.imageAspectRatio,
       this.regions,
       this.selectedRegionId,
+      (file: File) => this.dispatchEvent('image-map-file-selected', {file}),
     );
 
     this.canvas = new CanvasInteraction(
@@ -679,12 +720,22 @@ export class CustomImageMapDesignerComponent {
     effect(() => {
 
       const f = this.field();
-      const cfg: ImageMapConfig | undefined = f?.['attrs']?.imageMapConfig;
-      if (cfg && !this.imageData()) {
+      const raw = f?.['attrs']?.supportingAttributes?.imageMapConfig;
+      if (!raw || this.imageData()) return;
+      if (!raw.regions || !raw.imageUrl) return;
+      const cfg = raw as ImageMapConfig;
+      this.imageData.set(cfg.imageUrl);
+      this.imageAspectRatio.set(cfg.imageAspectRatio);
+      this.regions.set([...cfg.regions]);
+      this.upload.setMediaResult(cfg.mediaId, cfg.imageUrl);
+    });
 
-        this.imageData.set(cfg.imageData);
-        this.imageAspectRatio.set(cfg.imageAspectRatio);
-        this.regions.set([...cfg.regions]);
+    // Watch for media upload result from host
+    effect(() => {
+
+      const result = this.mediaResult();
+      if (result) {
+        this.upload.setMediaResult(result.mediaId, result.imageUrl);
       }
     });
   }
@@ -712,17 +763,27 @@ export class CustomImageMapDesignerComponent {
     this.canvas.onPointerUp(event);
   }
 
+  // ── Tool toggle ──────────────────────────────────────────────────
+
+  /** Toggle a tool on/off. Clicking the active tool deselects it (returns to select mode). */
+  toggleTool(tool: 'dot' | 'circle' | 'rectangle'): void {
+
+    this.activeTool.set(this.activeTool() === tool ? 'select' : tool);
+  }
+
   // ── Save / Cancel ────────────────────────────────────────────────
 
   onSave(): void {
 
+    const mediaId = this.upload.mediaId;
+    const imageUrl = this.upload.imageUrl;
+    if (!mediaId || !imageUrl) return;
     const config: ImageMapConfig = {
-      version: 1,
-      imageData: this.imageData()!,
+      imageUrl,
+      mediaId,
       imageAspectRatio: this.imageAspectRatio(),
       regions: this.regions(),
     };
-
     this.dispatchEvent('image-map-designer-save', config);
   }
 
@@ -735,7 +796,7 @@ export class CustomImageMapDesignerComponent {
 
   private getCanvasContainer(): HTMLElement | null {
 
-    return this.el.nativeElement.shadowRoot?.querySelector('.canvas-area') ?? null;
+    return this.el.nativeElement.shadowRoot?.querySelector('.canvas-inner') ?? null;
   }
 
   private dispatchEvent(name: string, detail: any): void {

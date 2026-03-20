@@ -12,12 +12,32 @@ import { ImageMapRegion } from './image-map-models';
  */
 export class ImageUploadHandler {
 
+  private _mediaId: string | null = null;
+  private _imageUrl: string | null = null;
+
   constructor(
     private readonly imageData: WritableSignal<string | null>,
     private readonly imageAspectRatio: WritableSignal<number>,
     private readonly regions: WritableSignal<ImageMapRegion[]>,
     private readonly selectedRegionId: WritableSignal<string | null>,
+    private readonly onFileReady: (file: File) => void,
   ) {
+  }
+
+  get mediaId(): string | null {
+
+    return this._mediaId;
+  }
+
+  get imageUrl(): string | null {
+
+    return this._imageUrl;
+  }
+
+  setMediaResult(mediaId: string, imageUrl: string): void {
+
+    this._mediaId = mediaId;
+    this._imageUrl = imageUrl;
   }
 
   onDragOver(event: DragEvent): void {
@@ -53,6 +73,8 @@ export class ImageUploadHandler {
     this.imageData.set(null);
     this.regions.set([]);
     this.selectedRegionId.set(null);
+    this._mediaId = null;
+    this._imageUrl = null;
   }
 
   private loadImageFile(file: File): void {
@@ -66,6 +88,7 @@ export class ImageUploadHandler {
 
         this.imageData.set(dataUrl);
         this.imageAspectRatio.set(img.naturalWidth / img.naturalHeight);
+        this.onFileReady(file);
       };
       img.src = dataUrl;
     };
