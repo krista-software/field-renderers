@@ -69,9 +69,9 @@ import { RegionManager } from './region-manager';
       <!-- ── Step 2: Drawing Canvas ───────────────────────────────── -->
       @if (imageData()) {
 
-        <!-- Toolbar -->
-        <div class="toolbar">
-          <div class="tool-group">
+        <div class="main-area">
+          <!-- Left toolbar (vertical) -->
+          <div class="toolbar">
             <button class="tool-btn" [class.active]="activeTool() === 'dot'"
                     (click)="toggleTool('dot')" title="Place Dot (click to place)" type="button">
               <svg viewBox="0 0 20 20" fill="none">
@@ -79,7 +79,7 @@ import { RegionManager } from './region-manager';
               </svg>
             </button>
             <button class="tool-btn" [class.active]="activeTool() === 'circle'"
-                    (click)="toggleTool('circle')" title="Draw Circle (click and drag)" type="button">
+                    (click)="toggleTool('circle')" title="Draw Oval (click and drag)" type="button">
               <svg viewBox="0 0 20 20" fill="none">
                 <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/>
               </svg>
@@ -90,9 +90,7 @@ import { RegionManager } from './region-manager';
                 <rect x="3" y="4" width="14" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
               </svg>
             </button>
-          </div>
-
-          <div class="tool-group">
+            <div class="tool-divider"></div>
             <button
               class="tool-btn danger"
               [class.disabled]="selectedRegionId() === null"
@@ -101,8 +99,8 @@ import { RegionManager } from './region-manager';
               type="button"
             >
               <svg viewBox="0 0 20 20" fill="none">
-                <path d="M5 6H15M8 6V4H12V6M9 9V14M11 9V14M6 6L7 16H13L14 6"
-                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 6H16M8 6V3.5H12V6M9 9V15M11 9V15M5 6L6 16.5H14L15 6"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </button>
             <button
@@ -118,20 +116,6 @@ import { RegionManager } from './region-manager';
             </button>
           </div>
 
-          <div class="tool-group save-group">
-            @if (pendingSave()) {
-              <span class="save-warning">{{ unmappedCount() }} unmapped regions</span>
-              <button class="action-btn save-confirm" (click)="confirmSave()" type="button">Save anyway</button>
-              <button class="action-btn save-cancel" (click)="pendingSave.set(false)" type="button">Cancel</button>
-            } @else {
-              <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSaveClick()" type="button">
-                @if (uploading()) { Uploading... } @else { Save }
-              </button>
-            }
-          </div>
-        </div>
-
-        <div class="main-area">
           <!-- Canvas area -->
           <div class="canvas-area">
             <div
@@ -198,10 +182,7 @@ import { RegionManager } from './region-manager';
 
           <!-- ── Right side: Option Mapping Panel ──────────────────── -->
           <div class="mapping-panel">
-            <div class="mapping-title">Map to option:</div>
-            @if (!selectedRegion()) {
-              <div class="mapping-hint">Select a region to map it to an option</div>
-            }
+            <div class="mapping-title">Options</div>
             @if (availableOptions().length > 10) {
               <div class="mapping-search">
                 <input
@@ -239,11 +220,19 @@ import { RegionManager } from './region-manager';
                       }
                     </button>
                   } @else {
-                    <div
+                    <button
                       class="mapping-option no-region"
+                      [class.mapped-indicator]="isOptionMapped(opt)"
+                      (click)="selectRegionByOption(opt)"
                       (mouseenter)="hoveredOption.set(opt)"
                       (mouseleave)="hoveredOption.set(null)"
-                    >{{ opt }}</div>
+                      type="button"
+                    >
+                      {{ opt }}
+                      @if (isOptionMapped(opt)) {
+                        <span class="mapped-badge">mapped</span>
+                      }
+                    </button>
                   }
                 }
               </div>
@@ -259,11 +248,24 @@ import { RegionManager } from './region-manager';
                 </button>
               }
             }
-            <div class="mapping-status">
-              <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
-              @if (unmappedCount() > 0) {
-                <span class="warning">{{ unmappedCount() }} unmapped</span>
-              }
+            <div class="mapping-footer">
+              <div class="mapping-status">
+                <span class="region-count">{{ regions().length }} region{{ regions().length !== 1 ? 's' : '' }}</span>
+                @if (unmappedCount() > 0) {
+                  <span class="warning">{{ unmappedCount() }} unmapped</span>
+                }
+              </div>
+              <div class="mapping-actions">
+                @if (pendingSave()) {
+                  <span class="save-warning">{{ unmappedCount() }} unmapped</span>
+                  <button class="action-btn save-confirm" (click)="confirmSave()" type="button">Save anyway</button>
+                  <button class="action-btn save-cancel" (click)="pendingSave.set(false)" type="button">Cancel</button>
+                } @else {
+                  <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSaveClick()" type="button">
+                    @if (uploading()) { Uploading... } @else { Save }
+                  </button>
+                }
+              </div>
             </div>
           </div>
         </div>
@@ -277,13 +279,12 @@ import { RegionManager } from './region-manager';
         width: 100%;
         height: 100%;
         font-family: "Roboto", Verdana, Arial, serif;
+        outline: none;
       }
 
       .designer {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 12px;
         box-sizing: border-box;
         height: 100%;
         overflow: hidden;
@@ -296,6 +297,7 @@ import { RegionManager } from './region-manager';
         align-items: center;
         justify-content: center;
         gap: 8px;
+        margin: 12px;
         padding: 48px 24px;
         border: 2px dashed #cbd5e1;
         border-radius: 12px;
@@ -333,20 +335,20 @@ import { RegionManager } from './region-manager';
 
 
       .toolbar {
+        flex-shrink: 0;
         display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .tool-group {
-        display: flex;
+        flex-direction: column;
         gap: 4px;
-        align-items: center;
+        padding: 4px;
+        background: #F4F6F9;
+        border: 1px solid #E1E1E1;
+        border-radius: 6px;
       }
 
-      .tool-group:last-child {
-        margin-left: auto;
+      .tool-divider {
+        height: 1px;
+        background: #E1E1E1;
+        margin: 2px 0;
       }
 
       .tool-btn {
@@ -355,35 +357,28 @@ import { RegionManager } from './region-manager';
         justify-content: center;
         width: 36px;
         height: 36px;
-        border: 1px solid #E1E1E1;
+        border: 1px solid transparent;
         border-radius: 6px;
-        background: #ffffff;
+        background: transparent;
         color: #455A64;
         cursor: pointer;
         transition: all 0.15s ease;
         padding: 0;
       }
 
-      .tool-btn svg {
-        width: 18px;
-        height: 18px;
-      }
+      .tool-btn svg { width: 22px; height: 22px; }
 
       .tool-btn:hover {
-        border-color: #009BF4;
         background: #e3f3fd;
         color: #009BF4;
       }
 
       .tool-btn.active {
-        border-color: #009BF4;
         background: #009BF4;
         color: white;
-        box-shadow: 0 1px 3px rgba(0, 155, 244, 0.4);
       }
 
       .tool-btn.danger:hover {
-        border-color: #fca5a5;
         background: #fef2f2;
         color: #EC4D4D;
       }
@@ -394,77 +389,20 @@ import { RegionManager } from './region-manager';
         pointer-events: none;
       }
 
-      .action-btn {
-        height: 32px;
-        min-width: 80px;
-        padding: 0 16px;
-        border-radius: 4px;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 18px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        text-align: center;
-      }
-
-      .action-btn.save {
-        background: #009BF4;
-        color: #ffffff;
-        border: 1px solid #009BF4;
-      }
-
-      .action-btn.save:hover {
-        background: #0084d1;
-      }
-
-      .action-btn.disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-
-      .save-warning {
-        font-size: 11px;
-        font-weight: 600;
-        color: #FFA000;
-        white-space: nowrap;
-      }
-
-      .save-group {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .action-btn.save-confirm {
-        background: #FFA000;
-        color: #ffffff;
-        border: 1px solid #FFA000;
-      }
-
-      .action-btn.save-confirm:hover {
-        background: #d97706;
-      }
-
-      .action-btn.save-cancel {
-        background: transparent;
-        color: #64748b;
-        border: 1px solid #E1E1E1;
-      }
-
-      .action-btn.save-cancel:hover {
-        background: #ECECEC;
-      }
-
-
       .main-area {
         position: relative;
         flex: 1;
         min-height: 0;
+        display: flex;
+        gap: 16px;
+        padding: 16px;
         overflow: hidden;
       }
 
       .canvas-area {
-        margin-right: 240px;
+        flex: 1;
+        min-width: 0;
+        margin-right: 256px;
         height: 100%;
         display: flex;
         align-items: flex-start;
@@ -607,12 +545,13 @@ import { RegionManager } from './region-manager';
 
       .mapping-panel {
         position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
+        top: 16px;
+        right: 16px;
+        bottom: 16px;
         width: 240px;
         background: #F4F6F9;
-        border-left: 1px solid #E1E1E1;
+        border: 1px solid #E1E1E1;
+        border-radius: 6px;
         padding: 10px 0;
         display: flex;
         flex-direction: column;
@@ -620,7 +559,6 @@ import { RegionManager } from './region-manager';
       }
       .mapping-content { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
       .mapping-title { font-size: 11px; font-weight: 700; color: #455A64; padding: 0 12px 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-      .mapping-hint { font-size: 12px; color: #A8B1BA; text-align: center; padding: 8px 12px 4px; }
       .mapping-search { padding: 6px 8px 2px; position: relative; }
       .mapping-search-input {
         width: 100%;
@@ -673,7 +611,10 @@ import { RegionManager } from './region-manager';
       }
       .mapping-option:hover { background: #e3f3fd; color: #009BF4; }
       .mapping-option.active { background: #e3f3fd; color: #009BF4; font-weight: 600; border-left: 3px solid #009BF4; padding-left: 9px; }
-      .mapping-option.no-region { cursor: default; opacity: 0.6; pointer-events: none; }
+      .mapping-option.no-region { cursor: default; opacity: 0.6; }
+      .mapping-option.no-region.mapped-indicator { opacity: 1; cursor: pointer; }
+      .mapping-option.no-region.mapped-indicator:hover { background: #e3f3fd; color: #009BF4; }
+      .mapped-badge { font-size: 9px; font-weight: 700; color: #40CE53; text-transform: uppercase; margin-left: 4px; }
       .mapping-option.taken { opacity: 0.5; }
       .mapping-option.taken:hover { opacity: 0.7; }
       .taken-badge { font-size: 9px; font-weight: 700; color: #A8B1BA; text-transform: uppercase; margin-left: 4px; }
@@ -692,26 +633,40 @@ import { RegionManager } from './region-manager';
       }
       .mapping-clear-btn:hover { background: #fee2e2; }
 
-      .mapping-status {
+      .mapping-footer {
         flex-shrink: 0;
+        border-top: 1px solid #E1E1E1;
+        padding: 8px 12px;
+      }
+      .mapping-status {
         display: flex;
         gap: 12px;
-        padding: 6px 12px 0;
-        border-top: 1px solid #E1E1E1;
+        margin-bottom: 8px;
       }
       .mapping-status .region-count, .mapping-status .warning { font-size: 11px; font-weight: 600; }
       .mapping-status .region-count { color: #009BF4; }
       .mapping-status .warning { color: #FFA000; }
-
+      .mapping-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .save-warning { font-size: 11px; font-weight: 600; color: #FFA000; }
+      .action-btn {
+        height: 32px;
+        padding: 0 16px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+      }
+      .action-btn.save { background: #009BF4; color: #fff; border: 1px solid #009BF4; width: 100%; }
+      .action-btn.save:hover { background: #0084d1; }
+      .action-btn.save.disabled { opacity: 0.5; cursor: not-allowed; }
+      .action-btn.save-confirm { background: #FFA000; color: #fff; border: 1px solid #FFA000; }
+      .action-btn.save-confirm:hover { background: #e08e00; }
+      .action-btn.save-cancel { background: transparent; color: #455A64; border: 1px solid #E1E1E1; }
+      .action-btn.save-cancel:hover { background: #ECECEC; }
 
       @media (prefers-reduced-motion: reduce) {
-
-        .region,
-        .tool-btn,
-        .action-btn,
-        .mapping-option {
-          transition-duration: 0.05s;
-        }
+        .region, .tool-btn, .mapping-option { transition-duration: 0.05s; }
       }
     `,
   ],
@@ -859,6 +814,19 @@ export class CustomImageMapDesignerComponent {
   toggleTool(tool: 'dot' | 'circle' | 'rectangle'): void {
 
     this.activeTool.set(this.activeTool() === tool ? 'select' : tool);
+  }
+
+  // ── Option → Region helpers ──────────────────────────────────────
+
+  isOptionMapped(opt: string): boolean {
+    return this.regions().some(r => r.mappedOption === opt);
+  }
+
+  selectRegionByOption(opt: string): void {
+    const region = this.regions().find(r => r.mappedOption === opt);
+    if (region) {
+      this.selectedRegionId.set(region.id);
+    }
   }
 
   // ── Save / Cancel ────────────────────────────────────────────────
