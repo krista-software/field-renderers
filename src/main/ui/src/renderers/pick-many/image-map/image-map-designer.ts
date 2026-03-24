@@ -262,7 +262,7 @@ import { RegionManager } from './region-manager';
                   <button class="action-btn save-cancel" (click)="pendingSave.set(false)" type="button">Cancel</button>
                 } @else {
                   <button class="action-btn save" [class.disabled]="uploading()" (click)="!uploading() && onSaveClick()" type="button">
-                    @if (uploading()) { Uploading... } @else { Save }
+                    @if (uploading()) { Uploading... } @else { Save and Close }
                   </button>
                 }
               </div>
