@@ -133,40 +133,33 @@ export class ParagraphRendererComponent extends BaseRenderer<string | null> {
   focused = false;
 
   constructor() {
-
     super(null);
   }
 
-  protected label(): string {
-
-    return this.field()?.['label'] ?? '';
+  protected override label(): string {
+    return super.label();
   }
 
   protected placeholder(): string {
-
-    return this.field()?.['attrs']?.placeholder ?? '';
+    return this.fieldAttr('placeholder') ?? '';
   }
 
   protected maxLength(): number | undefined {
-
-    const v = this.field()?.['attrs']?.maxLength;
+    const v = this.fieldAttr('maxLength');
     return typeof v === 'number' ? v : undefined;
   }
 
   protected rows(): number {
-
-    return this.field()?.['attrs']?.rows ?? 4;
+    return this.fieldAttr('rows') ?? 4;
   }
 
   protected isNearLimit(): boolean {
-
     const max = this.maxLength();
     if (!max) return false;
     return (this.selectedValue() ?? '').length > max * 0.9;
   }
 
   onInput(event: Event): void {
-
     if (this.isReadOnly() || this.isDisabled()) return;
     const value = (event.target as HTMLTextAreaElement).value;
     this.selectedValue.set(value || null);

@@ -559,7 +559,7 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
   /** Parsed custom image map config from field attrs. */
   readonly imageMapConfig = computed<ImageMapConfig | null>(() => {
     const f = this.field();
-    const raw = f?.['attrs']?.supportingAttributes?.imageMapConfig;
+    const raw = f?.attributes?.get?.('supportingAttributes')?.imageMapConfig;
     if (!raw || !raw.regions || !raw.imageUrl) return null;
     return raw as ImageMapConfig;
   });
@@ -611,7 +611,7 @@ export class PickManyBodyImageRendererComponent extends PickManyBaseRenderer {
   bodyImageUrl(): string {
 
     const f = this.field();
-    return f?.['attrs']?.bodyImage ?? BODY_FRONT_PNG;
+    return f?.attributes?.get?.('bodyImage') ?? BODY_FRONT_PNG;
   }
 
   // ── Option routing ────────────────────────────────────────────────

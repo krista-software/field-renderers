@@ -157,25 +157,25 @@ export class TextRendererComponent extends BaseRenderer<string | null> {
     super(null);
   }
 
-  protected label(): string {
+  protected override label(): string {
 
-    return this.field()?.['label'] ?? '';
+    return super.label();
   }
 
   protected placeholder(): string {
 
-    return this.field()?.['attrs']?.placeholder ?? '';
+    return this.fieldAttr('placeholder') ?? '';
   }
 
   protected maxLength(): number | undefined {
 
-    const v = this.field()?.['attrs']?.maxLength;
+    const v = this.fieldAttr('maxLength');
     return typeof v === 'number' ? v : undefined;
   }
 
   protected pattern(): string | undefined {
 
-    return this.field()?.['attrs']?.pattern;
+    return this.fieldAttr('pattern');
   }
 
   onInput(event: Event): void {

@@ -31,13 +31,14 @@ import { ParagraphRendererComponent } from './renderers/input/paragraph-renderer
 import { EmailRendererComponent } from './renderers/input/email-renderer';
 import { PhoneRendererComponent } from './renderers/input/phone-renderer';
 import { DateRendererComponent } from './renderers/input/date-renderer';
-
-import { Type } from '@krista/types/core/src/Type';
 import {
-  CreateDesignerResult,
-  DynamicFieldRenderersAPI,
-  RendererManifestEntry,
-} from './renderers/models';
+  ICreateDesignerResult,
+  IDynamicFieldRenderersAPI,
+  IRendererManifestEntry,
+  IRendererValueChangeDetail,
+  RENDERER_EVENTS,
+  Type
+} from '@krista/types';
 
 export interface ComponentRegistryEntry {
   renderer: any;
@@ -52,7 +53,7 @@ export interface ComponentRegistryEntry {
     ],
   });
 
-  const registeredRenderers: RendererManifestEntry[] = [];
+  const registeredRenderers: IRendererManifestEntry[] = [];
   const authoringRegistry = new Map<string, any>();
 
   // Helper to register a custom element and record it in the manifest.
@@ -67,13 +68,11 @@ export interface ComponentRegistryEntry {
       injector: app.injector,
     });
     if (!customElements.get(tagName)) {
-
       customElements.define(tagName, element);
     }
-    const hasAuthoring = !!component.authoring;
+    const hasAuthoring: boolean = !!component.authoring;
     registeredRenderers.push({ tagName, type, label, hasAuthoring });
     if (component.authoring) {
-
       authoringRegistry.set(tagName, component.authoring);
     }
   };
@@ -98,7 +97,6 @@ export interface ComponentRegistryEntry {
     injector: app.injector,
   });
   if (!customElements.get('custom-image-map-designer')) {
-
     customElements.define('custom-image-map-designer', designerElement);
   }
 
@@ -111,56 +109,47 @@ export interface ComponentRegistryEntry {
   register('date-renderer', {renderer: DateRendererComponent}, Type.DATE_FIELD, 'Date Picker');
 
   // ── Expose runtime API ──────────────────────────────────────────────
-  const api: DynamicFieldRenderersAPI = {
-
+  const api: IDynamicFieldRenderersAPI = {
     version: '1.1.0',
     renderers: registeredRenderers,
 
     getTypes(): Type[] {
-
       return [...new Set(registeredRenderers.map(r => r.type))];
     },
 
-    getRenderersByType(type: Type): RendererManifestEntry[] {
-
+    getRenderersByType(type: Type): IRendererManifestEntry[] {
       return registeredRenderers.filter(r => r.type === type);
     },
 
     hasDesigner(tagName: string): boolean {
-
       return authoringRegistry.has(tagName);
     },
 
     createElement(tagName: string, field: Record<string, unknown>, value?: string | string[] | null): HTMLElement | null {
-
       const entry = registeredRenderers.find(r => r.tagName === tagName);
       if (!entry) {
-
         return null;
       }
       const el = document.createElement(tagName);
       (el as any).field = field;
       if (value !== undefined && value !== null) {
-
         (el as any).value = value;
       }
       return el;
     },
 
-    createRenderer(tagName: string, field: Record<string, unknown>, onChange: (detail: { fieldId: string; value: string | string[] }) => void, value?: string | string[] | null) {
-
+    createRenderer(tagName: string, field: Record<string, unknown>, onChange: (detail: IRendererValueChangeDetail) => void,
+                   value?: string | string[] | null) {
       const el = api.createElement(tagName, field, value);
       if (!el) {
-
         return null;
       }
       const listener = (event: Event) => onChange((event as CustomEvent).detail);
-      el.addEventListener('field-value-change', listener);
+      el.addEventListener(RENDERER_EVENTS.VALUE_CHANGE, listener);
       return {
         element: el,
         destroy: () => {
-
-          el.removeEventListener('field-value-change', listener);
+          el.removeEventListener(RENDERER_EVENTS.VALUE_CHANGE, listener);
           el.remove();
         },
       };
@@ -170,10 +159,9 @@ export interface ComponentRegistryEntry {
       field: Record<string, unknown>,
       onSave: (config: unknown) => void,
       onCancel: () => void,
-    ): CreateDesignerResult | null {
+    ): ICreateDesignerResult | null {
 
       if (!customElements.get('custom-image-map-designer')) {
-
         return null;
       }
       const el = document.createElement('custom-image-map-designer');
@@ -181,15 +169,14 @@ export interface ComponentRegistryEntry {
 
       const saveListener = (e: Event) => onSave((e as CustomEvent).detail);
       const cancelListener = () => onCancel();
-      el.addEventListener('image-map-designer-save', saveListener);
-      el.addEventListener('image-map-designer-cancel', cancelListener);
+      el.addEventListener(RENDERER_EVENTS.DESIGNER_SAVE, saveListener);
+      el.addEventListener(RENDERER_EVENTS.DESIGNER_CANCEL, cancelListener);
 
       return {
         element: el,
         destroy: () => {
-
-          el.removeEventListener('image-map-designer-save', saveListener);
-          el.removeEventListener('image-map-designer-cancel', cancelListener);
+          el.removeEventListener(RENDERER_EVENTS.DESIGNER_SAVE, saveListener);
+          el.removeEventListener(RENDERER_EVENTS.DESIGNER_CANCEL, cancelListener);
           el.remove();
         },
       };

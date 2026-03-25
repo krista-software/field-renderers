@@ -184,14 +184,14 @@ export class EmailRendererComponent extends BaseRenderer<string | null> {
     super(null);
   }
 
-  protected label(): string {
+  protected override label(): string {
 
-    return this.field()?.['label'] ?? '';
+    return super.label();
   }
 
   protected placeholder(): string {
 
-    return this.field()?.['attrs']?.placeholder ?? 'name@example.com';
+    return this.fieldAttr('placeholder') ?? 'name@example.com';
   }
 
   protected showError(): boolean {

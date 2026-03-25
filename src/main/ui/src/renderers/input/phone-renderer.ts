@@ -187,14 +187,14 @@ export class PhoneRendererComponent extends BaseRenderer<string | null> {
     super(null);
   }
 
-  protected label(): string {
+  protected override label(): string {
 
-    return this.field()?.['label'] ?? '';
+    return super.label();
   }
 
   protected placeholder(): string {
 
-    return this.field()?.['attrs']?.placeholder ?? '+1 (555) 123-4567';
+    return this.fieldAttr('placeholder') ?? '+1 (555) 123-4567';
   }
 
   protected showError(): boolean {

@@ -457,7 +457,7 @@ export class CustomImageMapRendererComponent extends PickManyBaseRenderer {
   readonly config = computed<ImageMapConfig | null>(() => {
 
     const f = this.field();
-    const raw = f?.['attrs']?.supportingAttributes?.imageMapConfig;
+    const raw = f?.attributes?.get?.('supportingAttributes')?.imageMapConfig;
     if (!raw || !raw.regions || !raw.imageUrl) return null;
     return raw as ImageMapConfig;
   });

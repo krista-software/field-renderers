@@ -12,6 +12,7 @@ import { ImageMapConfig, ImageMapRegion } from './image-map-models';
 import { ImageUploadHandler } from './image-upload-handler';
 import { CanvasInteraction } from './canvas-interaction';
 import { RegionManager } from './region-manager';
+import {RENDERER_EVENTS} from '@krista/types';
 
 /**
  * CustomImageMapDesigner — build-time component that lets the user:
@@ -705,7 +706,7 @@ export class CustomImageMapDesignerComponent {
   readonly availableOptions = computed<string[]>(() => {
 
     const f = this.field();
-    return f?.['attrs']?.options ?? [];
+    return f?.['attrs']?.options ?? f?.['attributes']?.get?.('options') ?? [];
   });
 
   readonly unmappedCount = computed(() =>
@@ -735,7 +736,7 @@ export class CustomImageMapDesignerComponent {
       this.imageAspectRatio,
       this.regions,
       this.selectedRegionId,
-      (file: File) => this.dispatchEvent('image-map-file-selected', {file}),
+      (file: File) => this.dispatchEvent(RENDERER_EVENTS.DESIGNER_FILE_SELECTED, {file}),
     );
 
     this.canvas = new CanvasInteraction(
@@ -857,12 +858,12 @@ export class CustomImageMapDesignerComponent {
       imageAspectRatio: this.imageAspectRatio(),
       regions: this.regions(),
     };
-    this.dispatchEvent('image-map-designer-save', config);
+    this.dispatchEvent(RENDERER_EVENTS.DESIGNER_SAVE, config);
   }
 
   onCancel(): void {
 
-    this.dispatchEvent('image-map-designer-cancel', null);
+    this.dispatchEvent(RENDERER_EVENTS.DESIGNER_CANCEL, null);
   }
 
   // ── Keyboard shortcuts ───────────────────────────────────────────

@@ -186,19 +186,19 @@ export class DateRendererComponent extends BaseRenderer<string | null> {
     super(null);
   }
 
-  protected label(): string {
+  protected override label(): string {
 
-    return this.field()?.['label'] ?? '';
+    return super.label();
   }
 
   protected minDate(): string | undefined {
 
-    return this.field()?.['attrs']?.minDate;
+    return this.fieldAttr('minDate');
   }
 
   protected maxDate(): string | undefined {
 
-    return this.field()?.['attrs']?.maxDate;
+    return this.fieldAttr('maxDate');
   }
 
   protected displayDate(): string {

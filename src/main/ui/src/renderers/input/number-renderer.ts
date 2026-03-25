@@ -215,35 +215,31 @@ export class NumberRendererComponent extends BaseRenderer<string | null> {
   focused = false;
 
   constructor() {
-
     super(null);
   }
 
-  protected label(): string {
-
-    return this.field()?.['label'] ?? '';
+  protected override label(): string {
+    return super.label();
   }
 
   protected placeholder(): string {
-
-    return this.field()?.['attrs']?.placeholder ?? '';
+    return this.fieldAttr('placeholder') ?? '';
   }
 
   protected min(): number | undefined {
-
-    const v = this.field()?.['attrs']?.min;
+    const v = this.fieldAttr('min');
     return typeof v === 'number' ? v : undefined;
   }
 
   protected max(): number | undefined {
 
-    const v = this.field()?.['attrs']?.max;
+    const v = this.fieldAttr('max');
     return typeof v === 'number' ? v : undefined;
   }
 
   protected step(): number {
 
-    return this.field()?.['attrs']?.step ?? 1;
+    return this.fieldAttr('step') ?? 1;
   }
 
   protected isAtMin(): boolean {

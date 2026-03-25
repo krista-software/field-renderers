@@ -8,6 +8,3 @@
 export { BaseRenderer } from './base-renderer';
 export { FieldIconPipe } from './field-icon.pipe';
 export { resolveOptionIcon } from './emoji-utils';
-
-// Re-export Type so tenants don't need a separate @krista/types import.
-export { Type } from '@krista/types/core/src/Type';
