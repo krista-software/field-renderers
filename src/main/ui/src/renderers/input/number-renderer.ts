@@ -70,6 +70,11 @@ import { BaseRenderer } from '../base-renderer';
           }
         </div>
       }
+      @if (hasHostErrors()) {
+        @for (error of hostErrorMessages(); track error) {
+          <div class="error-text">{{ error }}</div>
+        }
+      }
     </div>
   `,
   styles: [`
@@ -185,6 +190,12 @@ import { BaseRenderer } from '../base-renderer';
     .range-hint {
       font-size: 11px;
       color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #ef4444;
       margin-top: 4px;
     }
 

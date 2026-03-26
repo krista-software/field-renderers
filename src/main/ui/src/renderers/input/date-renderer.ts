@@ -58,6 +58,11 @@ import { BaseRenderer } from '../base-renderer';
       @if (displayDate()) {
         <div class="display-date">{{ displayDate() }}</div>
       }
+      @if (hasHostErrors()) {
+        @for (error of hostErrorMessages(); track error) {
+          <div class="error-text">{{ error }}</div>
+        }
+      }
     </div>
   `,
   styles: [`
@@ -162,6 +167,12 @@ import { BaseRenderer } from '../base-renderer';
     .display-date {
       font-size: 12px;
       color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #ef4444;
       margin-top: 4px;
     }
 

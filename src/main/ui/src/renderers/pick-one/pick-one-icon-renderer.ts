@@ -63,6 +63,11 @@ const ICON_BG_PALETTE = [
         </button>
       }
     </div>
+    @if (hasHostErrors()) {
+      @for (error of hostErrorMessages(); track error) {
+        <div class="error-text">{{ error }}</div>
+      }
+    }
   `,
   styles: [
     `
@@ -70,6 +75,13 @@ const ICON_BG_PALETTE = [
         display: block;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
           Helvetica, Arial, sans-serif;
+      }
+
+      .error-text {
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 4px;
+        padding: 0 4px;
       }
 
       .icon-grid {

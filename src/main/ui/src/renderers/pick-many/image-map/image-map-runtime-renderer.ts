@@ -150,6 +150,11 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
           </div>
         </div>
       }
+      @if (hasHostErrors()) {
+        @for (error of hostErrorMessages(); track error) {
+          <div class="error-text">{{ error }}</div>
+        }
+      }
     </div>
   `,
   styles: [
@@ -161,6 +166,13 @@ import { FALLBACK_CHIPS_CSS, SUMMARY_PANEL_CSS } from '../shared-styles';
       }
 
       /* ── Layout ─────────────────────────────────────────────────── */
+
+      .error-text {
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 4px;
+        padding: 0 4px;
+      }
 
       .image-map-renderer {
         display: flex;

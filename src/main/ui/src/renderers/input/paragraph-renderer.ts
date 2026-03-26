@@ -40,6 +40,11 @@ import { BaseRenderer } from '../base-renderer';
           </div>
         }
       </div>
+      @if (hasHostErrors()) {
+        @for (error of hostErrorMessages(); track error) {
+          <div class="error-text">{{ error }}</div>
+        }
+      }
     </div>
   `,
   styles: [`
@@ -114,6 +119,12 @@ import { BaseRenderer } from '../base-renderer';
 
     .char-count.near-limit {
       color: #f59e0b;
+    }
+
+    .error-text {
+      font-size: 12px;
+      color: #ef4444;
+      margin-top: 4px;
     }
 
     .readonly .field-textarea {

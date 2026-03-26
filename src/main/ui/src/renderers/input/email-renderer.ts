@@ -28,7 +28,7 @@ import { BaseRenderer } from '../base-renderer';
         <input
           type="email"
           class="field-input"
-          [class.invalid]="showError()"
+          [class.invalid]="showError() || hasHostErrors()"
           [attr.placeholder]="placeholder()"
           [attr.readonly]="isReadOnly() ? '' : null"
           [attr.disabled]="isDisabled() ? '' : null"
@@ -50,6 +50,11 @@ import { BaseRenderer } from '../base-renderer';
       </div>
       @if (showError()) {
         <div class="error-text">Please enter a valid email address</div>
+      }
+      @if (hasHostErrors()) {
+        @for (error of hostErrorMessages(); track error) {
+          <div class="error-text">{{ error }}</div>
+        }
       }
     </div>
   `,

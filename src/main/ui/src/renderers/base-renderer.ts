@@ -33,13 +33,16 @@ export abstract class BaseRenderer<T> {
   readonly value = input<T>();
 
   /** Whether the field is read-only (visible but not editable). */
-  readonly readonlyState = input<boolean>(false, { alias: 'readonly' });
+  readonly readonly = input<boolean>(false);
 
   /** Whether the field is required for form submission. */
-  readonly requiredState = input<boolean>(false, { alias: 'required' });
+  readonly required = input<boolean>(false);
 
   /** Whether the field is disabled (non-interactive). */
-  readonly disabledState = input<boolean>(false, { alias: 'disabled' });
+  readonly disabled = input<boolean>(false);
+
+  /** Validation error messages pushed from the host (e.g. submit-level errors). */
+  readonly errors = input<string[]>([]);
 
   /** Local selection state, auto-synced from the value input. */
   readonly selectedValue: WritableSignal<T>;
@@ -60,15 +63,25 @@ export abstract class BaseRenderer<T> {
   // ── Accessors ─────────────────────────────────────────────────────────
 
   protected isReadOnly(): boolean {
-    return this.readonlyState();
+    return this.readonly();
   }
 
   protected isRequired(): boolean {
-    return this.requiredState();
+    return this.required();
   }
 
   protected isDisabled(): boolean {
-    return this.disabledState();
+    return this.disabled();
+  }
+
+  /** Whether the host has pushed validation errors for this field. */
+  protected hasHostErrors(): boolean {
+    return this.errors().length > 0;
+  }
+
+  /** Host-provided validation error messages. */
+  protected hostErrorMessages(): string[] {
+    return this.errors();
   }
 
   /** Options from the field attributes (string[]) for PickMany and PickOne. */
